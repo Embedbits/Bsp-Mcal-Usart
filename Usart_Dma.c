@@ -42,11 +42,11 @@ typedef enum
 /** \brief DMA handlers of one USART/UART peripheral */
 typedef struct
 {
-    dma_IsrCallback   TxCpltIsr;      /**< Transmission transfer complete handler */
-    dma_IsrCallback   TxErrorIsr;     /**< Transmission transfer error handler    */
-    dma_IsrCallback   RxCpltIsr;      /**< Reception transfer complete handler    */
-    dma_IsrCallback   RxHalfIsr;      /**< Reception half transfer handler        */
-    dma_IsrCallback   RxErrorIsr;     /**< Reception transfer error handler       */
+    dma_IsrCallback_t TxCpltIsr;      /**< Transmission transfer complete handler */
+    dma_IsrCallback_t TxErrorIsr;     /**< Transmission transfer error handler    */
+    dma_IsrCallback_t RxCpltIsr;      /**< Reception transfer complete handler    */
+    dma_IsrCallback_t RxHalfIsr;      /**< Reception half transfer handler        */
+    dma_IsrCallback_t RxErrorIsr;     /**< Reception transfer error handler       */
 }   usart_DmaPeriphConfig_t;
 
 
@@ -168,7 +168,7 @@ static usart_DmaChannelState_t usart_DmaChannelState[ USART_BUS_CNT ][ USART_DMA
  * \brief Checks DMA related part of the transmission configuration
  *
  * \param usartId    [in]: USART/UART peripheral identification, value from \ref usart_PeriphId_t
- * \param dataConfig [in]: Pointer to data handling configuration. Must not be NULL.
+ * \param dataConfig [in]: Pointer to data handling configuration. Must not be USART_NULL_PTR.
  *
  * \return Returns \ref USART_REQUEST_OK if the DMA peripheral, channel and priority are valid and
  *         the channel differs from the reception DMA channel. Otherwise returns
@@ -326,7 +326,7 @@ usart_RequestState_t Usart_Dma_TxStop( usart_PeriphId_t usartId )
  * \brief Checks DMA related part of the reception configuration
  *
  * \param usartId    [in]: USART/UART peripheral identification, value from \ref usart_PeriphId_t
- * \param dataConfig [in]: Pointer to data handling configuration. Must not be NULL.
+ * \param dataConfig [in]: Pointer to data handling configuration. Must not be USART_NULL_PTR.
  *
  * \return Returns \ref USART_REQUEST_OK if the DMA peripheral, channel and priority are valid
  *         (buffer is checked by Usart.c, DMA data count limit equals the usart_RxDataCnt_t range).
@@ -499,7 +499,7 @@ usart_RequestState_t Usart_Dma_RxStop( usart_PeriphId_t usartId )
  * \brief Returns count of bytes stored into RxBuffer by DMA (buffer size - remaining count)
  *
  * \param usartId [in]: USART/UART peripheral identification, value from \ref usart_PeriphId_t
- * \param rxCnt  [out]: Pointer to store the count of received bytes. Must not be NULL.
+ * \param rxCnt  [out]: Pointer to store the count of received bytes. Must not be USART_NULL_PTR.
  *
  * \return Function processing state. Returns \ref USART_REQUEST_OK if request
  *         was processed without problems. Otherwise returns \ref USART_REQUEST_ERROR.
@@ -547,7 +547,7 @@ usart_RequestState_t Usart_Dma_Get_RxCount( usart_PeriphId_t usartId, usart_RxDa
  * \param dmaDir     [in]: Data transfer direction
  * \param dmaId      [in]: DMA peripheral, value from \ref usart_DmaPeriphId_t
  * \param channelId  [in]: DMA channel, value from \ref usart_DmaChannelId_t
- * \param request   [out]: Pointer to store DMAMUX1 request of the direction. Must not be NULL.
+ * \param request   [out]: Pointer to store DMAMUX1 request of the direction. Must not be USART_NULL_PTR.
  *
  * \return Returns \ref USART_REQUEST_OK if the DMA peripheral and channel exist. Otherwise
  *         returns \ref USART_REQUEST_ERROR.

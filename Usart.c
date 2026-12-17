@@ -119,6 +119,10 @@ static usart_RequestState_t Usart_None_XferStart     ( usart_PeriphId_t usartId 
 /** LPUARTDIV = 256 x kernel clock / baud-rate */
 #define USART_LPUART_DIV_MULTIPLIER   ( 256u )
 
+/** Samples per bit with over-sampling by 8 and by 16 */
+#define USART_SAMPLES_PER_BIT_8       ( 8u )
+#define USART_SAMPLES_PER_BIT_16      ( 16u )
+
 /* =============================== MACROS =================================== */
 
 /** Bit-mask of all possible errors in ISR register */
@@ -216,7 +220,7 @@ usart_ModuleVersion_t Usart_Get_ModuleVersion( void )
  * Data handling of a previous initialization is released, the peripheral is reset and
  * configured, enabled and the data handling is initialized (if DataConfig is set).
  *
- * \param usartConfig [in]: Pointer to configuration structure. Must not be NULL.
+ * \param usartConfig [in]: Pointer to configuration structure. Must not be USART_NULL_PTR.
  * \return State of request execution. Returns \ref USART_REQUEST_OK if request was
  *         success, otherwise returns \ref USART_REQUEST_ERROR.
  */
@@ -247,6 +251,10 @@ usart_RequestState_t Usart_Init( usart_BusConfig_t * const usartConfig )
             if( RCC_REQUEST_OK != rccRequestState )
             {
                 retState = USART_REQUEST_ERROR;
+            }
+            else
+            {
+                /* No action required */
             }
         }
         else
@@ -319,6 +327,14 @@ usart_RequestState_t Usart_Init( usart_BusConfig_t * const usartConfig )
             {
                 retState = USART_REQUEST_ERROR;
             }
+            else
+            {
+                /* No action required */
+            }
+        }
+        else
+        {
+            /* No action required */
         }
 
         if( USART_REQUEST_ERROR != retState )
@@ -328,6 +344,14 @@ usart_RequestState_t Usart_Init( usart_BusConfig_t * const usartConfig )
             {
                 retState = USART_REQUEST_ERROR;
             }
+            else
+            {
+                /* No action required */
+            }
+        }
+        else
+        {
+            /* No action required */
         }
 
         if( USART_REQUEST_ERROR != retState )
@@ -335,15 +359,27 @@ usart_RequestState_t Usart_Init( usart_BusConfig_t * const usartConfig )
             /* Over-sampling configuration must be executed before baud-rate configuration */
             retState = Usart_Set_Oversampling( usartConfig->PeriphId, usartConfig->Oversampling );
         }
+        else
+        {
+            /* No action required */
+        }
 
         if( USART_REQUEST_ERROR != retState )
         {
             retState = Usart_Set_Baudrate( usartConfig->PeriphId, usartConfig->BaudRate );
         }
+        else
+        {
+            /* No action required */
+        }
 
         if( USART_REQUEST_ERROR != retState )
         {
             retState = Usart_Set_DataWidth( usartConfig->PeriphId, usartConfig->DataWidth );
+        }
+        else
+        {
+            /* No action required */
         }
 
         if( USART_REQUEST_ERROR != retState )
@@ -351,40 +387,72 @@ usart_RequestState_t Usart_Init( usart_BusConfig_t * const usartConfig )
             retState = Usart_Set_StopBits( usartConfig->PeriphId, usartConfig->StopBits );
 
         }
+        else
+        {
+            /* No action required */
+        }
 
         if( USART_REQUEST_ERROR != retState )
         {
             retState = Usart_Set_Parity( usartConfig->PeriphId, usartConfig->Parity );
+        }
+        else
+        {
+            /* No action required */
         }
 
         if( USART_REQUEST_ERROR != retState )
         {
             retState = Usart_Set_TransferMode( usartConfig->PeriphId, usartConfig->TransferMode );
         }
+        else
+        {
+            /* No action required */
+        }
 
         if( USART_REQUEST_ERROR != retState )
         {
             retState = Usart_Set_FlowControl( usartConfig->PeriphId, usartConfig->HwFlowControl );
+        }
+        else
+        {
+            /* No action required */
         }
 
         if( USART_REQUEST_ERROR != retState )
         {
             retState = Usart_Set_HalfDuplexState( usartConfig->PeriphId, usartConfig->HalfDuplex );
         }
+        else
+        {
+            /* No action required */
+        }
 
         if( USART_REQUEST_ERROR != retState )
         {
             retState = Usart_Set_DriverEnableState( usartConfig->PeriphId, usartConfig->DriverEnableMode );
+        }
+        else
+        {
+            /* No action required */
         }
 
         if( USART_REQUEST_ERROR != retState )
         {
             retState = Usart_Set_DriverEnablePolarity( usartConfig->PeriphId, usartConfig->DriverEnablePolarity );
         }
+        else
+        {
+            /* No action required */
+        }
 
         if( USART_REQUEST_ERROR != retState )
         {
             retState = Usart_Set_PinLevels( usartConfig->PeriphId, usartConfig->RxPinOperationLevels, usartConfig->TxPinOperationLevels );
+        }
+        else
+        {
+            /* No action required */
         }
 
 
@@ -398,6 +466,10 @@ usart_RequestState_t Usart_Init( usart_BusConfig_t * const usartConfig )
             {
                 retState = Usart_Set_RxTimeoutInactive( usartConfig->PeriphId );
             }
+        }
+        else
+        {
+            /* No action required */
         }
 
         if( USART_REQUEST_ERROR != retState )
@@ -1802,7 +1874,7 @@ usart_RequestState_t Usart_Set_Oversampling( usart_PeriphId_t usartId, usart_Ove
  *
  * \param usartId           [in]: USART/UART bus identification.
  * \param oversamplingMode [out]: Configured over-sampling mode (LPUART1: always
- *                                \ref USART_OVERSAMPLING_16). Must not be NULL.
+ *                                \ref USART_OVERSAMPLING_16). Must not be USART_NULL_PTR.
  * \return State of request execution. Returns "OK" if request was success,
  *         otherwise return error.
  */
@@ -2039,7 +2111,7 @@ usart_RequestState_t Usart_Set_RxTimeoutInactive( usart_PeriphId_t usartId )
  *
  * \param usartId   [in]: USART/UART bus identification.
  * \param reqState [out]: Receiver timeout feature activation status (LPUART1: always
- *                        inactive). Must not be NULL.
+ *                        inactive). Must not be USART_NULL_PTR.
  * \return State of request execution. Returns "OK" if request was success,
  *         otherwise return error.
  */
@@ -2141,8 +2213,8 @@ usart_RequestState_t Usart_Set_PinLevels( usart_PeriphId_t usartId, usart_RxPinL
  * inverted mode.
  *
  * \param usartId      [in]: USART/UART bus identification.
- * \param rxPinLevels [out]: RX pin operation mode. Must not be NULL.
- * \param txPinLevels [out]: TX pin operation mode. Must not be NULL.
+ * \param rxPinLevels [out]: RX pin operation mode. Must not be USART_NULL_PTR.
+ * \param txPinLevels [out]: TX pin operation mode. Must not be USART_NULL_PTR.
  * \return State of request execution. Returns "OK" if request was success,
  *         otherwise return error.
  */
@@ -2284,7 +2356,7 @@ usart_RxData_t Usart_ReadData( usart_PeriphId_t usartId )
  *
  * \param usartId    [in]: USART/UART peripheral identification, value from \ref usart_PeriphId_t
  * \param dataConfig [in]: Pointer to data handling configuration \ref usart_DataConfig_t.
- *                         Must not be NULL. The configuration is copied.
+ *                         Must not be USART_NULL_PTR. The configuration is copied.
  *
  * \return State of request execution. Returns \ref USART_REQUEST_OK if request was
  *         success, otherwise returns \ref USART_REQUEST_ERROR.
@@ -2336,7 +2408,7 @@ usart_RequestState_t Usart_Set_DataConfig( usart_PeriphId_t usartId, const usart
  * \brief Returns the active data handling configuration
  *
  * \param usartId     [in]: USART/UART peripheral identification, value from \ref usart_PeriphId_t
- * \param dataConfig [out]: Pointer to store the data handling configuration. Must not be NULL.
+ * \param dataConfig [out]: Pointer to store the data handling configuration. Must not be USART_NULL_PTR.
  *
  * \return State of request execution. Returns \ref USART_REQUEST_OK if request was success,
  *         otherwise (also if data handling is not initialized) returns \ref USART_REQUEST_ERROR.
@@ -2378,7 +2450,7 @@ usart_RequestState_t Usart_Get_DataConfig( usart_PeriphId_t usartId, usart_DataC
  *        transmission is running. Otherwise \ref USART_REQUEST_ERROR is returned.
  *
  * \param usartId  [in]: USART/UART peripheral identification, value from \ref usart_PeriphId_t
- * \param txData   [in]: Data to be transmitted. Must not be NULL and must stay valid until the
+ * \param txData   [in]: Data to be transmitted. Must not be USART_NULL_PTR and must stay valid until the
  *                       end of the transmission.
  * \param txSize   [in]: Count of bytes to be transmitted (> 0)
  *
@@ -2471,7 +2543,7 @@ usart_RequestState_t Usart_Set_TxStop( usart_PeriphId_t usartId )
  *
  * \param usartId  [in]: USART/UART peripheral identification, value from \ref usart_PeriphId_t
  * \param txState [out]: Pointer to store the state - \ref USART_FUNCTION_ACTIVE from
- *                       Usart_Set_TxStart() until the last stop bit is sent. Must not be NULL.
+ *                       Usart_Set_TxStart() until the last stop bit is sent. Must not be USART_NULL_PTR.
  *
  * \return State of request execution. Returns \ref USART_REQUEST_OK if request was
  *         success, otherwise returns \ref USART_REQUEST_ERROR.
@@ -2590,7 +2662,7 @@ usart_RequestState_t Usart_Set_RxStop( usart_PeriphId_t usartId )
  * \param usartId  [in]: USART/UART peripheral identification, value from \ref usart_PeriphId_t
  * \param rxState [out]: Pointer to store the state - \ref USART_FUNCTION_ACTIVE from
  *                       Usart_Set_RxStart() until stop (one shot buffer full / end of message,
- *                       Usart_Set_RxStop()). Must not be NULL.
+ *                       Usart_Set_RxStop()). Must not be USART_NULL_PTR.
  *
  * \return State of request execution. Returns \ref USART_REQUEST_OK if request was
  *         success, otherwise returns \ref USART_REQUEST_ERROR.
@@ -2619,7 +2691,7 @@ usart_RequestState_t Usart_Get_RxState( usart_PeriphId_t usartId, usart_Function
  *        write position in RxBuffer (circular)
  *
  * \param usartId [in]: USART/UART peripheral identification, value from \ref usart_PeriphId_t
- * \param rxCnt  [out]: Pointer to store the count of received bytes. Must not be NULL.
+ * \param rxCnt  [out]: Pointer to store the count of received bytes. Must not be USART_NULL_PTR.
  *
  * \return State of request execution. Returns \ref USART_REQUEST_OK if request was success,
  *         otherwise (also if reception is not used) returns \ref USART_REQUEST_ERROR.
@@ -4203,8 +4275,10 @@ static usart_RequestState_t Usart_Get_ExpectedPrescaler( usart_PeriphId_t usartI
             if( USART_FUNCTION_ACTIVE == usart_PeriphConf[ usartId ].LowPower )
             {
                 /* LPUARTDIV = 256 x clock / baud-rate (not limited to 20 bits like __LL_LPUART_DIV) */
+                const uint64_t halfBaud = (uint64_t)baudrate / 2u;
+
                 usartDiv = ( ( ( (uint64_t)periphClock / (uint64_t)LPUART_PRESCALER_TAB[ prescId ] ) * (uint64_t)USART_LPUART_DIV_MULTIPLIER ) +
-                             ( (uint64_t)baudrate / 2u ) ) / (uint64_t)baudrate;
+                             halfBaud ) / (uint64_t)baudrate;
             }
             else if( USART_OVERSAMPLING_8 == oversampling )
             {
@@ -4294,7 +4368,7 @@ static usart_FunctionState_t Usart_Get_BrrValid( usart_PeriphId_t usartId, uint6
  *
  * \param usartId   [in]: USART/UART peripheral identification, value from \ref usart_PeriphId_t.
  *                        Must be valid.
- * \param unitFreq [out]: Pointer to store the frequency in Hz. Must not be NULL.
+ * \param unitFreq [out]: Pointer to store the frequency in Hz. Must not be USART_NULL_PTR.
  *
  * \return State of request execution. Returns "OK" if request was success, otherwise return
  *         error (also for frequency 0 - baud-rate / clock not configured).
@@ -4309,8 +4383,16 @@ static usart_RequestState_t Usart_Get_DeUnitFreq( usart_PeriphId_t usartId, uint
         uint32_t                 periphClk = 0u;
         const rcc_RequestState_t rccState  = Rcc_Get_PeriphClk( usart_PeriphConf[ usartId ].PeriphRcc, &periphClk );
 
-        retState = ( RCC_REQUEST_OK == rccState ) ? USART_REQUEST_OK : USART_REQUEST_ERROR;
-        freq     = periphClk;
+        if( RCC_REQUEST_OK == rccState )
+        {
+            retState = USART_REQUEST_OK;
+        }
+        else
+        {
+            retState = USART_REQUEST_ERROR;
+        }
+
+        freq = periphClk;
     }
     else
     {
@@ -4324,13 +4406,13 @@ static usart_RequestState_t Usart_Get_DeUnitFreq( usart_PeriphId_t usartId, uint
             ( USART_REQUEST_OK     == overState    ) &&
             ( USART_OVERSAMPLING_8 == oversampling )    )
         {
-            freq     = (uint64_t)baudrate * 8u;
+            freq     = (uint64_t)baudrate * USART_SAMPLES_PER_BIT_8;
             retState = USART_REQUEST_OK;
         }
         else if( ( USART_REQUEST_OK == baudState ) &&
                  ( USART_REQUEST_OK == overState )    )
         {
-            freq     = (uint64_t)baudrate * 16u;
+            freq     = (uint64_t)baudrate * USART_SAMPLES_PER_BIT_16;
             retState = USART_REQUEST_OK;
         }
         else
@@ -4576,7 +4658,7 @@ static usart_RequestState_t Usart_Set_XferDeinit( usart_PeriphId_t usartId )
  * \brief Returns whether the USART interrupt is used by the data handling (any direction in
  *        DMA or ISR mode)
  *
- * \param dataConfig [in]: Pointer to data handling configuration. Must not be NULL.
+ * \param dataConfig [in]: Pointer to data handling configuration. Must not be USART_NULL_PTR.
  *
  * \return \ref USART_FUNCTION_ACTIVE if the USART interrupt is used, otherwise
  *         \ref USART_FUNCTION_INACTIVE.
@@ -4612,7 +4694,7 @@ static usart_FunctionState_t Usart_Get_IrqUsed( const usart_DataConfig_t * const
  * \brief Configuration check of unused direction (USART_XFER_MODE_NONE)
  *
  * \param usartId    [in]: USART/UART peripheral identification, value from \ref usart_PeriphId_t
- * \param dataConfig [in]: Pointer to data handling configuration. Must not be NULL.
+ * \param dataConfig [in]: Pointer to data handling configuration. Must not be USART_NULL_PTR.
  *
  * \return Returns \ref USART_REQUEST_OK for valid parameters, otherwise \ref USART_REQUEST_ERROR.
  */
@@ -4680,7 +4762,7 @@ static usart_RequestState_t Usart_None_XferStart( usart_PeriphId_t usartId )
  * \brief Returns CMSIS register pointer of a USART/UART peripheral (for data transfer handlers)
  *
  * \param usartId    [in]: USART/UART peripheral identification, value from \ref usart_PeriphId_t
- * \param periphReg [out]: Pointer to store the register pointer. Must not be NULL.
+ * \param periphReg [out]: Pointer to store the register pointer. Must not be USART_NULL_PTR.
  *
  * \return Function processing state. Returns \ref USART_REQUEST_OK if request
  *         was processed without problems. Otherwise returns \ref USART_REQUEST_ERROR.
@@ -4708,8 +4790,8 @@ usart_RequestState_t Usart_Get_PeriphReg( usart_PeriphId_t usartId, USART_TypeDe
  * \brief Returns DMA requests of a USART/UART peripheral (for DMA data transfer handler)
  *
  * \param usartId    [in]: USART/UART peripheral identification, value from \ref usart_PeriphId_t
- * \param txRequest [out]: Pointer to store the transmission request. Must not be NULL.
- * \param rxRequest [out]: Pointer to store the reception request. Must not be NULL.
+ * \param txRequest [out]: Pointer to store the transmission request. Must not be USART_NULL_PTR.
+ * \param rxRequest [out]: Pointer to store the reception request. Must not be USART_NULL_PTR.
  *
  * \return Function processing state. Returns \ref USART_REQUEST_OK if request
  *         was processed without problems. Otherwise returns \ref USART_REQUEST_ERROR.
@@ -4739,7 +4821,7 @@ usart_RequestState_t Usart_Get_PeriphDmaReq( usart_PeriphId_t usartId, dma_Perip
  * \brief Returns data handling context of a USART/UART peripheral (for data transfer handlers)
  *
  * \param usartId      [in]: USART/UART peripheral identification, value from \ref usart_PeriphId_t
- * \param xferContext [out]: Pointer to store the context pointer. Must not be NULL.
+ * \param xferContext [out]: Pointer to store the context pointer. Must not be USART_NULL_PTR.
  *
  * \return Function processing state. Returns \ref USART_REQUEST_OK if request
  *         was processed without problems. Otherwise returns \ref USART_REQUEST_ERROR.
@@ -4814,10 +4896,10 @@ usart_RequestState_t Usart_Set_RxFlagsClear( usart_PeriphId_t usartId )
  * \brief Returns the next byte of the running transmission (ISR / POLL mode)
  *
  * \param usartId    [in]: USART/UART peripheral identification, value from \ref usart_PeriphId_t
- * \param txData    [out]: Pointer to store the byte. Must not be NULL.
+ * \param txData    [out]: Pointer to store the byte. Must not be USART_NULL_PTR.
  * \param dataValid [out]: Pointer to store \ref USART_FUNCTION_ACTIVE if a byte was returned,
  *                         \ref USART_FUNCTION_INACTIVE if all bytes were already taken or no
- *                         transmission is running. Must not be NULL.
+ *                         transmission is running. Must not be USART_NULL_PTR.
  *
  * \return Function processing state. Returns \ref USART_REQUEST_OK if request
  *         was processed without problems. Otherwise returns \ref USART_REQUEST_ERROR.

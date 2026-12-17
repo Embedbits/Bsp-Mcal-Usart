@@ -53,22 +53,26 @@ extern "C" {
 /* ========================== EXPORTED MACROS =============================== */
 
 /** Encode channel pin configuration into single 16bit bit-mask */
-#define USART_PIN_BIT_MASK_ENCODE(PERIPH_ID,PORT_ID,PIN_ID,AF_ID)   ( ( PERIPH_ID  << USART_BIT_MASK_PERIPH_BIT_OFFSET  ) | \
-                                                                      ( PORT_ID    << USART_BIT_MASK_PORT_BIT_OFFSET    ) | \
-                                                                      ( PIN_ID     << USART_BIT_MASK_PIN_BIT_OFFSET     ) | \
-                                                                      ( AF_ID      << USART_BIT_MASK_AF_BIT_OFFSET      )   )
+#define USART_PIN_BIT_MASK_ENCODE(PERIPH_ID,PORT_ID,PIN_ID,AF_ID)   ( ( (uint32_t)(PERIPH_ID)  << USART_BIT_MASK_PERIPH_BIT_OFFSET  ) | \
+                                                                      ( (uint32_t)(PORT_ID)    << USART_BIT_MASK_PORT_BIT_OFFSET    ) | \
+                                                                      ( (uint32_t)(PIN_ID)     << USART_BIT_MASK_PIN_BIT_OFFSET     ) | \
+                                                                      ( (uint32_t)(AF_ID)      << USART_BIT_MASK_AF_BIT_OFFSET      )   )
 
 /** Extract Peripheral ID from encoded value */
-#define USART_BIT_MASK_DECODE_PERIPH(CODED_VAL)               ( ( CODED_VAL >> USART_BIT_MASK_PERIPH_BIT_OFFSET ) & 0x1F )
+#define USART_BIT_MASK_DECODE_PERIPH(CODED_VAL)  \
+    ( ( (uint32_t)(CODED_VAL) >> USART_BIT_MASK_PERIPH_BIT_OFFSET ) & 0x1Fu )
 
 /** Extract port ID from encoded value */
-#define USART_BIT_MASK_DECODE_PORT(CODED_VAL)                 ( ( CODED_VAL >> USART_BIT_MASK_PORT_BIT_OFFSET ) & 0x1F )
+#define USART_BIT_MASK_DECODE_PORT(CODED_VAL)  \
+    ( ( (uint32_t)(CODED_VAL) >> USART_BIT_MASK_PORT_BIT_OFFSET ) & 0x1Fu )
 
 /** Extract pin ID from encoded value */
-#define USART_BIT_MASK_DECODE_PIN(CODED_VAL)                  ( ( CODED_VAL >> USART_BIT_MASK_PIN_BIT_OFFSET ) & 0x1F )
+#define USART_BIT_MASK_DECODE_PIN(CODED_VAL)  \
+    ( ( (uint32_t)(CODED_VAL) >> USART_BIT_MASK_PIN_BIT_OFFSET ) & 0x1Fu )
 
 /** Extract alternative function ID from encoded value */
-#define USART_BIT_MASK_DECODE_AF(CODED_VAL)                   ( ( CODED_VAL >> USART_BIT_MASK_AF_BIT_OFFSET ) & 0x1F )
+#define USART_BIT_MASK_DECODE_AF(CODED_VAL)  \
+    ( ( (uint32_t)(CODED_VAL) >> USART_BIT_MASK_AF_BIT_OFFSET ) & 0x1Fu )
 
 /* ============================== TYPEDEFS ================================== */
 
