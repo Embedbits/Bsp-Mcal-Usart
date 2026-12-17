@@ -112,8 +112,8 @@ usart_RequestState_t    Usart_Set_DmaRxRequestInactive  ( usart_PeriphId_t usart
 usart_RequestState_t    Usart_Get_DmaRxReqState         ( usart_PeriphId_t usartId, usart_FlagState_t * const reqState);
 
 
-usart_RequestState_t    Usart_Set_InterruptsActive      ( usart_PeriphId_t usartBus );
-usart_RequestState_t    Usart_Set_InterruptsInactive    ( usart_PeriphId_t usartBus );
+usart_RequestState_t    Usart_Set_InterruptsActive      ( usart_PeriphId_t usartId );
+usart_RequestState_t    Usart_Set_InterruptsInactive    ( usart_PeriphId_t usartId );
 
 usart_RequestState_t    Usart_Set_IrqPriority           ( usart_PeriphId_t usartId, usart_IrqPrio_t irqPrio );
 usart_RequestState_t    Usart_Get_IrqPriority           ( usart_PeriphId_t usartId, usart_IrqPrio_t * const irqPrio );

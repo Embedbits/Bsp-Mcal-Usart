@@ -55,6 +55,13 @@ typedef struct
 
 #define USART_DE_ASSERT_MAX_VALUE               ( 31u )
 
+/** Count of microseconds in one second */
+#define USART_US_IN_SECOND                      ( 1000000u )
+
+/** Samples per bit with over-sampling by 8 and by 16 */
+#define USART_SAMPLES_PER_BIT_8                 ( 8u )
+#define USART_SAMPLES_PER_BIT_16                ( 16u )
+
 /* ========================= EXPORTED MACROS ================================ */
 
 /* ========================= EXPORTED VARIABLES ============================= */
@@ -93,14 +100,14 @@ static inline uint8_t Usart_Get_AssertDeassertRegValues( uint32_t targetTime,
 
     if( USART_OVERSAMPLING_8 == oversampling )
     {
-        oversampleMultiplier = 8u;
+        oversampleMultiplier = USART_SAMPLES_PER_BIT_8;
     }
     else
     {
-        oversampleMultiplier = 16u;
+        oversampleMultiplier = USART_SAMPLES_PER_BIT_16;
     }
 
-    uint32_t time = ( targetTime * (uint32_t)baudrate * (uint32_t)oversampleMultiplier ) / ( 1000000u - 1u );
+    uint32_t time = ( targetTime * (uint32_t)baudrate * (uint32_t)oversampleMultiplier ) / ( USART_US_IN_SECOND - 1u );
 
     if( USART_DE_ASSERT_MAX_VALUE < time )
     {
@@ -132,14 +139,14 @@ static inline uint32_t Usart_Get_AssertDeassertTime( uint8_t regValue,
 
     if( USART_OVERSAMPLING_8 == oversampling )
     {
-        oversampleMultiplier = 8u;
+        oversampleMultiplier = USART_SAMPLES_PER_BIT_8;
     }
     else
     {
-        oversampleMultiplier = 16u;
+        oversampleMultiplier = USART_SAMPLES_PER_BIT_16;
     }
 
-    returnValue = ( ( regValue + 1u ) * 1000000u ) / ( baudrate * oversampleMultiplier );
+    returnValue = ( ( regValue + 1u ) * USART_US_IN_SECOND ) / ( baudrate * oversampleMultiplier );
 
     return ( returnValue );
 }
