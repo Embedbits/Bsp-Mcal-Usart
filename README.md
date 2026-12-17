@@ -69,7 +69,7 @@ middlewares, e.g. ModBus / CRSF, use the same interface).
   Transmit and receive direction shall use different channels.
 - Reception error flags are cleared by the interrupt clear register (ICR). DMA errors are reported
   as `USART_XFER_ERROR_DMA_TRANSFER`.
-- Defects of the STM32H5 reference implementation fixed in this implementation: NULL output pointer
+- Defects of the STM32H5 reference implementation fixed in this implementation: USART_NULL_PTR output pointer
   of `Usart_Get_Oversampling()` / `Usart_Get_RxTimeoutState()` / `Usart_Get_PinLevels()` (AB#968),
   overflow of the DE time calculation at high baud-rates and division by zero without configured
   baud-rate (AB#970), `USART_RX_TIMEOUT_MAX` refused by `Usart_Set_RxTimeoutActive()` (AB#971).
