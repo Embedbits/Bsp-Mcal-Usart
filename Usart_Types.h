@@ -65,22 +65,26 @@ extern "C" {
 /* ========================== EXPORTED MACROS =============================== */
 
 /** Encode channel pin configuration into single 16bit bit-mask */
-#define USART_PIN_BIT_MASK_ENCODE(PERIPH_ID,PORT_ID,PIN_ID,AF_ID)   ( ( PERIPH_ID  << USART_BIT_MASK_PERIPH_BIT_OFFSET  ) | \
-                                                                      ( PORT_ID    << USART_BIT_MASK_PORT_BIT_OFFSET    ) | \
-                                                                      ( PIN_ID     << USART_BIT_MASK_PIN_BIT_OFFSET     ) | \
-                                                                      ( AF_ID      << USART_BIT_MASK_AF_BIT_OFFSET      )   )
+#define USART_PIN_BIT_MASK_ENCODE(PERIPH_ID,PORT_ID,PIN_ID,AF_ID)   ( ( (uint32_t)(PERIPH_ID)  << USART_BIT_MASK_PERIPH_BIT_OFFSET  ) | \
+                                                                      ( (uint32_t)(PORT_ID)    << USART_BIT_MASK_PORT_BIT_OFFSET    ) | \
+                                                                      ( (uint32_t)(PIN_ID)     << USART_BIT_MASK_PIN_BIT_OFFSET     ) | \
+                                                                      ( (uint32_t)(AF_ID)      << USART_BIT_MASK_AF_BIT_OFFSET      )   )
 
 /** Extract Peripheral ID from encoded value */
-#define USART_BIT_MASK_DECODE_PERIPH(CODED_VAL)               ( ( CODED_VAL >> USART_BIT_MASK_PERIPH_BIT_OFFSET ) & 0x1F )
+#define USART_BIT_MASK_DECODE_PERIPH(CODED_VAL)  \
+    ( ( (uint32_t)(CODED_VAL) >> USART_BIT_MASK_PERIPH_BIT_OFFSET ) & 0x1Fu )
 
 /** Extract port ID from encoded value */
-#define USART_BIT_MASK_DECODE_PORT(CODED_VAL)                 ( ( CODED_VAL >> USART_BIT_MASK_PORT_BIT_OFFSET ) & 0x1F )
+#define USART_BIT_MASK_DECODE_PORT(CODED_VAL)  \
+    ( ( (uint32_t)(CODED_VAL) >> USART_BIT_MASK_PORT_BIT_OFFSET ) & 0x1Fu )
 
 /** Extract pin ID from encoded value */
-#define USART_BIT_MASK_DECODE_PIN(CODED_VAL)                  ( ( CODED_VAL >> USART_BIT_MASK_PIN_BIT_OFFSET ) & 0x1F )
+#define USART_BIT_MASK_DECODE_PIN(CODED_VAL)  \
+    ( ( (uint32_t)(CODED_VAL) >> USART_BIT_MASK_PIN_BIT_OFFSET ) & 0x1Fu )
 
 /** Extract alternative function ID from encoded value */
-#define USART_BIT_MASK_DECODE_AF(CODED_VAL)                   ( ( CODED_VAL >> USART_BIT_MASK_AF_BIT_OFFSET ) & 0x1F )
+#define USART_BIT_MASK_DECODE_AF(CODED_VAL)  \
+    ( ( (uint32_t)(CODED_VAL) >> USART_BIT_MASK_AF_BIT_OFFSET ) & 0x1Fu )
 
 /**
  * \brief Encodes DMA stream (USART / UART bus, DMA peripheral, stream, channel selection) into single
@@ -99,16 +103,20 @@ extern "C" {
 #define USART_DMA_CODE_UNUSED                 USART_DMA_ENCODE( USART_BUS_CNT, USART_DMA_PERIPH_CNT, USART_DMA_CHANNEL_CNT, 0u )
 
 /** Extract USART / UART bus ID from encoded DMA stream value */
-#define USART_DMA_BIT_MASK_DECODE_PERIPH( CODED_VAL ) ( ( (CODED_VAL) >> USART_DMA_BIT_MASK_PERIPH_BIT_OFFSET ) & 0x1Fu )
+#define USART_DMA_BIT_MASK_DECODE_PERIPH( CODED_VAL )  \
+    ( ( (uint32_t)(CODED_VAL) >> USART_DMA_BIT_MASK_PERIPH_BIT_OFFSET ) & 0x1Fu )
 
 /** Extract DMA peripheral ID from encoded DMA stream value */
-#define USART_DMA_BIT_MASK_DECODE_DMA( CODED_VAL )    ( ( (CODED_VAL) >> USART_DMA_BIT_MASK_DMA_BIT_OFFSET ) & 0x1Fu )
+#define USART_DMA_BIT_MASK_DECODE_DMA( CODED_VAL )  \
+    ( ( (uint32_t)(CODED_VAL) >> USART_DMA_BIT_MASK_DMA_BIT_OFFSET ) & 0x1Fu )
 
 /** Extract stream ID from encoded DMA stream value */
-#define USART_DMA_BIT_MASK_DECODE_STREAM( CODED_VAL ) ( ( (CODED_VAL) >> USART_DMA_BIT_MASK_STREAM_BIT_OFFSET ) & 0x1Fu )
+#define USART_DMA_BIT_MASK_DECODE_STREAM( CODED_VAL )  \
+    ( ( (uint32_t)(CODED_VAL) >> USART_DMA_BIT_MASK_STREAM_BIT_OFFSET ) & 0x1Fu )
 
 /** Extract channel selection (CHSEL) from encoded DMA stream value */
-#define USART_DMA_BIT_MASK_DECODE_CHSEL( CODED_VAL )  ( ( (CODED_VAL) >> USART_DMA_BIT_MASK_CHSEL_BIT_OFFSET ) & 0x1Fu )
+#define USART_DMA_BIT_MASK_DECODE_CHSEL( CODED_VAL )  \
+    ( ( (uint32_t)(CODED_VAL) >> USART_DMA_BIT_MASK_CHSEL_BIT_OFFSET ) & 0x1Fu )
 
 /* ============================== TYPEDEFS ================================== */
 

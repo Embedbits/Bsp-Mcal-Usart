@@ -28,6 +28,11 @@
 #include "Usart_Port.h"                     /* Module public interface        */
 #include "Dma_Port.h"                       /* DMA Mcal layer include         */
 #include "Stm32_usart.h"                    /* USART RAL functionality        */
+/* ========================== SYMBOLIC CONSTANTS ============================ */
+
+/** Count of streams connected to one USART request (\ref usart_DmaPeriphConfig_t) */
+#define USART_DMA_STREAM_OPTIONS     ( 2u )
+
 /* ============================== TYPEDEFS ================================== */
 
 /** \brief Data transfer direction handled by a DMA stream */
@@ -51,13 +56,13 @@ typedef struct
 /** \brief DMA configuration of one USART/UART peripheral */
 typedef struct
 {
-    usart_DmaStream_t TxStream[ 2u ]; /**< Streams of transmit request (twice if only one exists) */
-    usart_DmaStream_t RxStream[ 2u ]; /**< Streams of receive request (twice if only one exists)  */
-    dma_IsrCallback   TxCpltIsr;      /**< Transmission transfer complete handler                 */
-    dma_IsrCallback   TxErrorIsr;     /**< Transmission transfer error handler                    */
-    dma_IsrCallback   RxCpltIsr;      /**< Reception transfer complete handler                    */
-    dma_IsrCallback   RxHalfIsr;      /**< Reception half transfer handler                        */
-    dma_IsrCallback   RxErrorIsr;     /**< Reception transfer error handler                       */
+    usart_DmaStream_t TxStream[ USART_DMA_STREAM_OPTIONS ]; /**< Streams of transmit request (twice if only one exists) */
+    usart_DmaStream_t RxStream[ USART_DMA_STREAM_OPTIONS ]; /**< Streams of receive request (twice if only one exists)  */
+    dma_IsrCallback_t TxCpltIsr;      /**< Transmission transfer complete handler                 */
+    dma_IsrCallback_t TxErrorIsr;     /**< Transmission transfer error handler                    */
+    dma_IsrCallback_t RxCpltIsr;      /**< Reception transfer complete handler                    */
+    dma_IsrCallback_t RxHalfIsr;      /**< Reception half transfer handler                        */
+    dma_IsrCallback_t RxErrorIsr;     /**< Reception transfer error handler                       */
 }   usart_DmaPeriphConfig_t;
 
 
@@ -143,11 +148,6 @@ USART_DMA_DECLARE_HANDLERS( Uart7 );
 USART_DMA_DECLARE_HANDLERS( Uart8 );
 #endif /* UART8 */
 
-/* ========================== SYMBOLIC CONSTANTS ============================ */
-
-/** Count of streams connected to one USART request (\ref usart_DmaPeriphConfig_t) */
-#define USART_DMA_STREAM_OPTIONS     ( 2u )
-
 /* ========================== EXPORTED VARIABLES ============================ */
 
 /* =========================== LOCAL VARIABLES ============================== */
@@ -212,7 +212,7 @@ static usart_DmaChannelState_t usart_DmaChannelState[ USART_BUS_CNT ][ USART_DMA
  * \brief Checks DMA related part of the transmission configuration
  *
  * \param usartId    [in]: USART/UART peripheral identification, value from \ref usart_PeriphId_t
- * \param dataConfig [in]: Pointer to data handling configuration. Must not be NULL.
+ * \param dataConfig [in]: Pointer to data handling configuration. Must not be USART_NULL_PTR.
  *
  * \return Returns \ref USART_REQUEST_OK if the stream is an item of the list \ref usart_TxDma_t of
  *         the bus (the stream connected to the transmit request) and the priority is valid.
@@ -370,7 +370,7 @@ usart_RequestState_t Usart_Dma_TxStop( usart_PeriphId_t usartId )
  * \brief Checks DMA related part of the reception configuration
  *
  * \param usartId    [in]: USART/UART peripheral identification, value from \ref usart_PeriphId_t
- * \param dataConfig [in]: Pointer to data handling configuration. Must not be NULL.
+ * \param dataConfig [in]: Pointer to data handling configuration. Must not be USART_NULL_PTR.
  *
  * \return Returns \ref USART_REQUEST_OK if the stream is an item of the list \ref usart_RxDma_t of the
  *         bus (the stream connected to the receive request) and the priority is valid
@@ -556,7 +556,7 @@ usart_RequestState_t Usart_Dma_RxStop( usart_PeriphId_t usartId )
  * \brief Returns count of bytes stored into RxBuffer by DMA (buffer size - remaining count)
  *
  * \param usartId [in]: USART/UART peripheral identification, value from \ref usart_PeriphId_t
- * \param rxCnt  [out]: Pointer to store the count of received bytes. Must not be NULL.
+ * \param rxCnt  [out]: Pointer to store the count of received bytes. Must not be USART_NULL_PTR.
  *
  * \return Function processing state. Returns \ref USART_REQUEST_OK if request
  *         was processed without problems. Otherwise returns \ref USART_REQUEST_ERROR.
@@ -606,7 +606,7 @@ usart_RequestState_t Usart_Dma_Get_RxCount( usart_PeriphId_t usartId, usart_RxDa
  * \param usartId     [in]: USART/UART peripheral identification, value from \ref usart_PeriphId_t
  * \param dmaDir      [in]: Data transfer direction
  * \param dmaCode     [in]: Item of \ref usart_TxDma_t / \ref usart_RxDma_t (encoded DMA stream)
- * \param channelSel [out]: Pointer to store channel selection of the stream. Must not be NULL.
+ * \param channelSel [out]: Pointer to store channel selection of the stream. Must not be USART_NULL_PTR.
  *
  * \return Returns \ref USART_REQUEST_OK if the stream is connected to the request. Otherwise
  *         returns \ref USART_REQUEST_ERROR.
