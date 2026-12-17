@@ -48,7 +48,7 @@ static usart_RequestState_t Usart_Poll_Tx ( usart_PeriphId_t usartId, USART_Type
  * \note  Polling mode has no mode specific resources - every peripheral is supported.
  *
  * \param usartId    [in]: USART/UART peripheral identification, value from \ref usart_PeriphId_t
- * \param dataConfig [in]: Pointer to data handling configuration. Must not be NULL.
+ * \param dataConfig [in]: Pointer to data handling configuration. Must not be USART_NULL_PTR.
  *
  * \return Returns \ref USART_REQUEST_OK if the configuration is valid. Otherwise returns
  *         \ref USART_REQUEST_ERROR.

@@ -28,6 +28,11 @@
 #include "Usart_Port.h"                     /* Module public interface        */
 #include "Dma_Port.h"                       /* DMA Mcal layer include         */
 #include "Stm32_usart.h"                    /* USART RAL functionality        */
+/* ========================== SYMBOLIC CONSTANTS ============================ */
+
+/** Count of streams connected to one USART request (\ref usart_DmaPeriphConfig_t) */
+#define USART_DMA_STREAM_OPTIONS     ( 2u )
+
 /* ============================== TYPEDEFS ================================== */
 
 /** \brief Data transfer direction handled by a DMA stream */
@@ -51,13 +56,13 @@ typedef struct
 /** \brief DMA configuration of one USART/UART peripheral */
 typedef struct
 {
-    usart_DmaStream_t TxStream[ 2u ]; /**< Streams of transmit request (twice if only one exists) */
-    usart_DmaStream_t RxStream[ 2u ]; /**< Streams of receive request (twice if only one exists)  */
-    dma_IsrCallback   TxCpltIsr;      /**< Transmission transfer complete handler                 */
-    dma_IsrCallback   TxErrorIsr;     /**< Transmission transfer error handler                    */
-    dma_IsrCallback   RxCpltIsr;      /**< Reception transfer complete handler                    */
-    dma_IsrCallback   RxHalfIsr;      /**< Reception half transfer handler                        */
-    dma_IsrCallback   RxErrorIsr;     /**< Reception transfer error handler                       */
+    usart_DmaStream_t TxStream[ USART_DMA_STREAM_OPTIONS ]; /**< Streams of transmit request (twice if only one exists) */
+    usart_DmaStream_t RxStream[ USART_DMA_STREAM_OPTIONS ]; /**< Streams of receive request (twice if only one exists)  */
+    dma_IsrCallback_t TxCpltIsr;      /**< Transmission transfer complete handler                 */
+    dma_IsrCallback_t TxErrorIsr;     /**< Transmission transfer error handler                    */
+    dma_IsrCallback_t RxCpltIsr;      /**< Reception transfer complete handler                    */
+    dma_IsrCallback_t RxHalfIsr;      /**< Reception half transfer handler                        */
+    dma_IsrCallback_t RxErrorIsr;     /**< Reception transfer error handler                       */
 }   usart_DmaPeriphConfig_t;
 
 
@@ -143,11 +148,6 @@ USART_DMA_DECLARE_HANDLERS( Uart7 );
 USART_DMA_DECLARE_HANDLERS( Uart8 );
 #endif /* UART8 */
 
-/* ========================== SYMBOLIC CONSTANTS ============================ */
-
-/** Count of streams connected to one USART request (\ref usart_DmaPeriphConfig_t) */
-#define USART_DMA_STREAM_OPTIONS     ( 2u )
-
 /* ========================== EXPORTED VARIABLES ============================ */
 
 /* =========================== LOCAL VARIABLES ============================== */
@@ -232,7 +232,7 @@ static usart_DmaChannelState_t usart_DmaChannelState[ USART_BUS_CNT ][ USART_DMA
  * \brief Checks DMA related part of the transmission configuration
  *
  * \param usartId    [in]: USART/UART peripheral identification, value from \ref usart_PeriphId_t
- * \param dataConfig [in]: Pointer to data handling configuration. Must not be NULL.
+ * \param dataConfig [in]: Pointer to data handling configuration. Must not be USART_NULL_PTR.
  *
  * \return Returns \ref USART_REQUEST_OK if the stream is an item of the list \ref usart_TxDma_t of
  *         the bus (the stream connected to the transmit request) and the priority is valid.
@@ -290,7 +290,19 @@ usart_RequestState_t Usart_Dma_TxDeinit( usart_PeriphId_t usartId )
     const usart_RequestState_t chState  = Usart_Dma_Set_ChannelOff( usartId, USART_DMA_DIR_TX );
     const usart_RequestState_t reqState = Usart_Set_DmaTxRequestInactive( usartId );
 
-    return ( ( ( USART_REQUEST_OK == chState ) && ( USART_REQUEST_OK == reqState ) ) ? USART_REQUEST_OK : USART_REQUEST_ERROR );
+    usart_RequestState_t       retState = USART_REQUEST_ERROR;
+
+    if( ( USART_REQUEST_OK == chState  ) &&
+        ( USART_REQUEST_OK == reqState )    )
+    {
+        retState = USART_REQUEST_OK;
+    }
+    else
+    {
+        retState = USART_REQUEST_ERROR;
+    }
+
+    return ( retState );
 }
 
 
@@ -378,7 +390,7 @@ usart_RequestState_t Usart_Dma_TxStop( usart_PeriphId_t usartId )
  * \brief Checks DMA related part of the reception configuration
  *
  * \param usartId    [in]: USART/UART peripheral identification, value from \ref usart_PeriphId_t
- * \param dataConfig [in]: Pointer to data handling configuration. Must not be NULL.
+ * \param dataConfig [in]: Pointer to data handling configuration. Must not be USART_NULL_PTR.
  *
  * \return Returns \ref USART_REQUEST_OK if the stream is an item of the list \ref usart_RxDma_t of the
  *         bus (the stream connected to the receive request) and the priority is valid
@@ -438,7 +450,19 @@ usart_RequestState_t Usart_Dma_RxDeinit( usart_PeriphId_t usartId )
     const usart_RequestState_t chState  = Usart_Dma_Set_ChannelOff( usartId, USART_DMA_DIR_RX );
     const usart_RequestState_t reqState = Usart_Set_DmaRxRequestInactive( usartId );
 
-    return ( ( ( USART_REQUEST_OK == chState ) && ( USART_REQUEST_OK == reqState ) ) ? USART_REQUEST_OK : USART_REQUEST_ERROR );
+    usart_RequestState_t       retState = USART_REQUEST_ERROR;
+
+    if( ( USART_REQUEST_OK == chState  ) &&
+        ( USART_REQUEST_OK == reqState )    )
+    {
+        retState = USART_REQUEST_OK;
+    }
+    else
+    {
+        retState = USART_REQUEST_ERROR;
+    }
+
+    return ( retState );
 }
 
 
@@ -552,7 +576,7 @@ usart_RequestState_t Usart_Dma_RxStop( usart_PeriphId_t usartId )
  * \brief Returns count of bytes stored into RxBuffer by DMA (buffer size - remaining count)
  *
  * \param usartId [in]: USART/UART peripheral identification, value from \ref usart_PeriphId_t
- * \param rxCnt  [out]: Pointer to store the count of received bytes. Must not be NULL.
+ * \param rxCnt  [out]: Pointer to store the count of received bytes. Must not be USART_NULL_PTR.
  *
  * \return Function processing state. Returns \ref USART_REQUEST_OK if request
  *         was processed without problems. Otherwise returns \ref USART_REQUEST_ERROR.
@@ -601,7 +625,7 @@ usart_RequestState_t Usart_Dma_Get_RxCount( usart_PeriphId_t usartId, usart_RxDa
  * \param usartId     [in]: USART/UART peripheral identification, value from \ref usart_PeriphId_t
  * \param dmaDir      [in]: Data transfer direction
  * \param dmaCode     [in]: Item of \ref usart_TxDma_t / \ref usart_RxDma_t (encoded DMA stream)
- * \param channelSel [out]: Pointer to store channel selection of the stream. Must not be NULL.
+ * \param channelSel [out]: Pointer to store channel selection of the stream. Must not be USART_NULL_PTR.
  *
  * \return Returns \ref USART_REQUEST_OK if the stream is connected to the request. Otherwise
  *         returns \ref USART_REQUEST_ERROR.
@@ -618,8 +642,16 @@ static usart_RequestState_t Usart_Dma_Get_Stream( usart_PeriphId_t usartId, usar
         const uint32_t codeDmaId  = USART_DMA_BIT_MASK_DECODE_DMA( dmaCode );
         const uint32_t codeStream = USART_DMA_BIT_MASK_DECODE_STREAM( dmaCode );
 
-        const usart_DmaStream_t * const streams = ( USART_DMA_DIR_TX == dmaDir ) ? usart_DmaPeriphConfig[ usartId ].TxStream
-                                                                                : usart_DmaPeriphConfig[ usartId ].RxStream;
+        const usart_DmaStream_t *streams = usart_DmaPeriphConfig[ usartId ].RxStream;
+
+        if( USART_DMA_DIR_TX == dmaDir )
+        {
+            streams = usart_DmaPeriphConfig[ usartId ].TxStream;
+        }
+        else
+        {
+            streams = usart_DmaPeriphConfig[ usartId ].RxStream;
+        }
 
         for( uint32_t streamIdx = 0u; USART_DMA_STREAM_OPTIONS > streamIdx; streamIdx ++ )
         {
@@ -752,9 +784,16 @@ static usart_RequestState_t Usart_Dma_Set_ChannelInit( usart_PeriphId_t usartId,
         }
         else
         {
+            if( USART_BUFFER_MODE_CIRCULAR == xferCtx->Config.RxBufferMode )
+            {
+                dmaConfig.TransferMode = DMA_TRANSFER_MODE_CIRCULAR;
+            }
+            else
+            {
+                dmaConfig.TransferMode = DMA_TRANSFER_MODE_NORMAL;
+            }
+
             dmaConfig.Direction                = DMA_DIR_PERIPH_TO_MEMORY;
-            dmaConfig.TransferMode             = ( USART_BUFFER_MODE_CIRCULAR == xferCtx->Config.RxBufferMode ) ? DMA_TRANSFER_MODE_CIRCULAR
-                                                                                                                : DMA_TRANSFER_MODE_NORMAL;
             dmaConfig.MemoryAddress            = (dma_MemoryAddr_t)(uintptr_t)xferCtx->Config.RxBuffer;
             dmaConfig.DataCount                = (dma_DataCount_t)xferCtx->Config.RxBufferSize;
             dmaConfig.TransferCompleteCallback = periphConf->RxCpltIsr;
@@ -825,7 +864,14 @@ static usart_RequestState_t Usart_Dma_Set_ChannelInit( usart_PeriphId_t usartId,
             /* Half transfer interrupt could not be configured */
         }
 
-        retState = ( DMA_REQUEST_OK == dmaState ) ? USART_REQUEST_OK : USART_REQUEST_ERROR;
+        if( DMA_REQUEST_OK == dmaState )
+        {
+            retState = USART_REQUEST_OK;
+        }
+        else
+        {
+            retState = USART_REQUEST_ERROR;
+        }
     }
     else
     {
@@ -967,7 +1013,14 @@ static usart_RequestState_t Usart_Dma_Set_Transfer( usart_PeriphId_t usartId, us
             /* Count configuration failed */
         }
 
-        retState = ( DMA_REQUEST_OK == dmaState ) ? USART_REQUEST_OK : USART_REQUEST_ERROR;
+        if( DMA_REQUEST_OK == dmaState )
+        {
+            retState = USART_REQUEST_OK;
+        }
+        else
+        {
+            retState = USART_REQUEST_ERROR;
+        }
     }
     else
     {
@@ -999,7 +1052,14 @@ static usart_RequestState_t Usart_Dma_Set_StreamStop( usart_PeriphId_t usartId, 
         const usart_DmaChannelState_t * const chState  = &usart_DmaChannelState[ usartId ][ dmaDir ];
         const dma_RequestState_t              dmaState = Dma_Set_TransferInactive( chState->DmaId, chState->StreamId );
 
-        retState = ( DMA_REQUEST_OK == dmaState ) ? USART_REQUEST_OK : USART_REQUEST_ERROR;
+        if( DMA_REQUEST_OK == dmaState )
+        {
+            retState = USART_REQUEST_OK;
+        }
+        else
+        {
+            retState = USART_REQUEST_ERROR;
+        }
     }
     else
     {
@@ -1052,11 +1112,31 @@ static usart_RequestState_t Usart_Dma_TxCplt( usart_PeriphId_t usartId )
  */
 static usart_RequestState_t Usart_Dma_XferError( usart_PeriphId_t usartId, usart_DmaDir_t dmaDir )
 {
-    const usart_RequestState_t stopState = ( USART_DMA_DIR_TX == dmaDir ) ? Usart_Set_TxStop( usartId )
-                                                                          : Usart_Set_RxStop( usartId );
-    const usart_RequestState_t errState  = Usart_Set_XferError( usartId, USART_XFER_ERROR_DMA_TRANSFER );
+    usart_RequestState_t retState  = USART_REQUEST_ERROR;
+    usart_RequestState_t stopState = USART_REQUEST_ERROR;
 
-    return ( ( ( USART_REQUEST_OK == stopState ) && ( USART_REQUEST_OK == errState ) ) ? USART_REQUEST_OK : USART_REQUEST_ERROR );
+    if( USART_DMA_DIR_TX == dmaDir )
+    {
+        stopState = Usart_Set_TxStop( usartId );
+    }
+    else
+    {
+        stopState = Usart_Set_RxStop( usartId );
+    }
+
+    const usart_RequestState_t errState = Usart_Set_XferError( usartId, USART_XFER_ERROR_DMA_TRANSFER );
+
+    if( ( USART_REQUEST_OK == stopState ) &&
+        ( USART_REQUEST_OK == errState  )    )
+    {
+        retState = USART_REQUEST_OK;
+    }
+    else
+    {
+        retState = USART_REQUEST_ERROR;
+    }
+
+    return ( retState );
 }
 
 /* =========================== INTERRUPT HANDLERS =========================== */

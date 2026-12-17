@@ -203,7 +203,7 @@ void setUp( void )
 
     TEST_ASSERT_EQUAL( REGMEM_REQUEST_OK, RegMem_Reset() );
 
-    utUsart_Isr           = NULL;
+    utUsart_Isr           = USART_NULL_PTR;
     utUsart_ClockState    = RCC_FUNCTION_INACTIVE;
     utUsart_DmaInitCnt    = 0u;
     utUsart_DmaInitState  = DMA_REQUEST_OK;
@@ -255,7 +255,7 @@ void Ut_Usart_Get_ModuleVersion_ReturnsVersion( void )
  */
 void Ut_Usart_Get_DefaultConfig_NullPtr_Error( void )
 {
-    TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Get_DefaultConfig( NULL ) );
+    TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Get_DefaultConfig( USART_NULL_PTR ) );
 }
 
 
@@ -310,7 +310,7 @@ void Ut_Usart_Init_InvalidConfig_ErrorWithoutAccess( void )
 {
     usart_BusConfig_t config = Ut_Usart_Get_Config();
 
-    TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Init( NULL ) );
+    TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Init( USART_NULL_PTR ) );
 
     config.PeriphId = USART_BUS_CNT;
     TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Init( &config ) );
@@ -520,7 +520,7 @@ void Ut_Usart_Init_DependencyFailure_Error( void )
 {
     usart_BusConfig_t config = Ut_Usart_Get_Config();
 
-    Rcc_Get_PeriphState_ExpectAndReturn( UT_USART_RCC, NULL, RCC_REQUEST_ERROR );
+    Rcc_Get_PeriphState_ExpectAndReturn( UT_USART_RCC, USART_NULL_PTR, RCC_REQUEST_ERROR );
     Rcc_Get_PeriphState_IgnoreArg_funcState();
     TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Init( &config ) );
 
@@ -739,7 +739,7 @@ void Ut_Usart_PeriphState_ActiveInactive( void )
     TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Set_PeriphActive( USART_BUS_CNT ) );
     TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Set_PeriphInactive( USART_BUS_CNT ) );
     TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Get_PeriphState( USART_BUS_CNT, &state ) );
-    TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Get_PeriphState( UT_USART_BUS, NULL ) );
+    TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Get_PeriphState( UT_USART_BUS, USART_NULL_PTR ) );
 }
 
 /* ============================== BAUD-RATE ================================= */
@@ -811,7 +811,7 @@ void Ut_Usart_Set_Baudrate_OutOfRange_Error( void )
  */
 void Ut_Usart_Set_Baudrate_RccErrorOrInvalidPeriph_Error( void )
 {
-    Rcc_Get_PeriphClk_ExpectAndReturn( UT_USART_RCC, NULL, RCC_REQUEST_ERROR );
+    Rcc_Get_PeriphClk_ExpectAndReturn( UT_USART_RCC, USART_NULL_PTR, RCC_REQUEST_ERROR );
     Rcc_Get_PeriphClk_IgnoreArg_periphClk();
 
     TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Set_Baudrate( UT_USART_BUS, UT_USART_BAUDRATE ) );
@@ -842,11 +842,11 @@ void Ut_Usart_Get_Baudrate_CalculatedFromBrr( void )
     Ut_Usart_Expect_PeriphClk( UT_USART_RCC, UT_USART_CLK_84MHZ );
     TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Get_Baudrate( UT_USART_BUS, &baudrate ) );
 
-    Rcc_Get_PeriphClk_ExpectAndReturn( UT_USART_RCC, NULL, RCC_REQUEST_ERROR );
+    Rcc_Get_PeriphClk_ExpectAndReturn( UT_USART_RCC, USART_NULL_PTR, RCC_REQUEST_ERROR );
     Rcc_Get_PeriphClk_IgnoreArg_periphClk();
     TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Get_Baudrate( UT_USART_BUS, &baudrate ) );
 
-    TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Get_Baudrate( UT_USART_BUS, NULL ) );
+    TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Get_Baudrate( UT_USART_BUS, USART_NULL_PTR ) );
     TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Get_Baudrate( USART_BUS_CNT, &baudrate ) );
 }
 
@@ -874,7 +874,7 @@ void Ut_Usart_DataWidth_SetGet( void )
     TEST_ASSERT_EQUAL_HEX32( 0u, UT_USART_REG->CR1 );
 
     TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Set_DataWidth( USART_BUS_CNT, USART_DATA_WIDTH_8 ) );
-    TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Get_DataWidth( UT_USART_BUS, NULL ) );
+    TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Get_DataWidth( UT_USART_BUS, USART_NULL_PTR ) );
 }
 
 
@@ -898,7 +898,7 @@ void Ut_Usart_StopBits_Usart_AllOptions( void )
     }
 
     TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Set_StopBits( USART_BUS_CNT, USART_STOP_BITS_1 ) );
-    TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Get_StopBits( UT_USART_BUS, NULL ) );
+    TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Get_StopBits( UT_USART_BUS, USART_NULL_PTR ) );
 }
 
 
@@ -944,7 +944,7 @@ void Ut_Usart_Parity_SetGet( void )
 
     TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Set_Parity( UT_USART_BUS, (usart_Parity_t)USART_CR1_PS ) );
     TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Set_Parity( USART_BUS_CNT, USART_PARITY_NONE ) );
-    TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Get_Parity( UT_USART_BUS, NULL ) );
+    TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Get_Parity( UT_USART_BUS, USART_NULL_PTR ) );
 }
 
 
@@ -968,7 +968,7 @@ void Ut_Usart_TransferMode_SetGet( void )
 
     TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Set_TransferMode( UT_USART_BUS, (usart_TransferMode_t)USART_CR1_UE ) );
     TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Set_TransferMode( USART_BUS_CNT, USART_TRANSFER_MODE_TX ) );
-    TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Get_TransferMode( UT_USART_BUS, NULL ) );
+    TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Get_TransferMode( UT_USART_BUS, USART_NULL_PTR ) );
 }
 
 
@@ -1014,7 +1014,7 @@ void Ut_Usart_FlowControl_UsartAndUart( void )
 
     TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Set_FlowControl( UT_USART_BUS, (usart_FlowControl_t)USART_CR3_DMAT ) );
     TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Set_FlowControl( USART_BUS_CNT, USART_FLOW_CONTROL_NONE ) );
-    TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Get_FlowControl( UT_USART_BUS, NULL ) );
+    TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Get_FlowControl( UT_USART_BUS, USART_NULL_PTR ) );
 }
 
 
@@ -1086,7 +1086,7 @@ void Ut_Usart_Oversampling_SetGet( void )
     TEST_ASSERT_EQUAL_HEX32( 0u, UT_USART_REG->CR1 );
 
     TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Set_Oversampling( UT_USART_BUS, (usart_Oversampling_t)USART_CR1_M ) );
-    TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Get_Oversampling( UT_USART_BUS, NULL ) );
+    TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Get_Oversampling( UT_USART_BUS, USART_NULL_PTR ) );
 }
 
 
@@ -1115,7 +1115,7 @@ void Ut_Usart_HalfDuplex_SetGet( void )
 
     TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Set_HalfDuplexState( UT_USART_BUS, (usart_HalfDuplex_t)2u ) );
     TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Set_HalfDuplexState( USART_BUS_CNT, USART_HALF_DUPLEX_INACTIVE ) );
-    TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Get_HalfDuplexState( UT_USART_BUS, NULL ) );
+    TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Get_HalfDuplexState( UT_USART_BUS, USART_NULL_PTR ) );
 }
 
 /* ===================== FEATURES NOT SUPPORTED BY F4 ======================= */
@@ -1152,8 +1152,8 @@ void Ut_Usart_DriverEnable_InactiveOnly( void )
 
     TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_InitDeGpio( USART_DE_PIN_UNUSED ) );
     TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Get_DriverEnableState( USART_BUS_CNT, &deState ) );
-    TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Get_DriverEnablePolarity( UT_USART_BUS, NULL ) );
-    TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Get_AssertDeassertTimes( UT_USART_BUS, NULL, &deassertTime ) );
+    TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Get_DriverEnablePolarity( UT_USART_BUS, USART_NULL_PTR ) );
+    TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Get_AssertDeassertTimes( UT_USART_BUS, USART_NULL_PTR, &deassertTime ) );
 
     TEST_ASSERT_EQUAL_HEX32( 0u, UT_USART_REG->CR1 | UT_USART_REG->CR2 | UT_USART_REG->CR3 );
 }
@@ -1182,8 +1182,8 @@ void Ut_Usart_RxTimeout_InactiveOnly( void )
 
     TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Set_RxTimeoutInactive( USART_BUS_CNT ) );
     TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Set_RxTimeoutIrqInactive( USART_BUS_CNT ) );
-    TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Get_RxTimeoutState( UT_USART_BUS, NULL ) );
-    TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Get_RxTimeoutIrqState( UT_USART_BUS, NULL ) );
+    TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Get_RxTimeoutState( UT_USART_BUS, USART_NULL_PTR ) );
+    TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Get_RxTimeoutIrqState( UT_USART_BUS, USART_NULL_PTR ) );
 }
 
 
@@ -1205,7 +1205,7 @@ void Ut_Usart_PinLevels_StandardOnly( void )
     TEST_ASSERT_EQUAL( USART_RX_PIN_STANDARD, rxLevel );
     TEST_ASSERT_EQUAL( USART_TX_PIN_STANDARD, txLevel );
 
-    TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Get_PinLevels( UT_USART_BUS, &rxLevel, NULL ) );
+    TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Get_PinLevels( UT_USART_BUS, &rxLevel, USART_NULL_PTR ) );
 }
 
 /* ================================ GPIO ==================================== */
@@ -1290,7 +1290,7 @@ void Ut_Usart_Get_RegisterAddr_DataRegister( void )
     TEST_ASSERT_EQUAL_HEX32( (uint32_t)(uintptr_t)&UT_USART_REG->DR, rxAddr );
 
     TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Get_TxRegisterAddr( USART_BUS_CNT, &txAddr ) );
-    TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Get_RxRegisterAddr( UT_USART_BUS, NULL ) );
+    TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Get_RxRegisterAddr( UT_USART_BUS, USART_NULL_PTR ) );
 }
 
 
@@ -1325,12 +1325,12 @@ void Ut_Usart_Interrupts_NvicHandling( void )
 {
     usart_IrqPrio_t prio = 0u;
 
-    Nvic_Set_PeriphIrq_Handler_ExpectAndReturn( UT_USART_NVIC, NULL, NVIC_REQUEST_OK );
+    Nvic_Set_PeriphIrq_Handler_ExpectAndReturn( UT_USART_NVIC, USART_NULL_PTR, NVIC_REQUEST_OK );
     Nvic_Set_PeriphIrq_Handler_IgnoreArg_irqHandler();
     Nvic_Set_PeriphIrq_Active_ExpectAndReturn( UT_USART_NVIC, NVIC_REQUEST_ERROR );
     TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Set_InterruptsActive( UT_USART_BUS ) );
 
-    Nvic_Set_PeriphIrq_Handler_ExpectAndReturn( UT_USART_NVIC, NULL, NVIC_REQUEST_OK );
+    Nvic_Set_PeriphIrq_Handler_ExpectAndReturn( UT_USART_NVIC, USART_NULL_PTR, NVIC_REQUEST_OK );
     Nvic_Set_PeriphIrq_Handler_IgnoreArg_irqHandler();
     Nvic_Set_PeriphIrq_Active_ExpectAndReturn( UT_USART_NVIC, NVIC_REQUEST_OK );
     TEST_ASSERT_EQUAL( USART_REQUEST_OK, Usart_Set_InterruptsActive( UT_USART_BUS ) );
@@ -1344,11 +1344,11 @@ void Ut_Usart_Interrupts_NvicHandling( void )
     Nvic_Set_PeriphIrq_Prio_ExpectAndReturn( UT_USART_NVIC, 3u, NVIC_REQUEST_OK );
     TEST_ASSERT_EQUAL( USART_REQUEST_OK, Usart_Set_IrqPriority( UT_USART_BUS, 3u ) );
 
-    Nvic_Get_PeriphIrq_Prio_ExpectAndReturn( UT_USART_NVIC, NULL, NVIC_REQUEST_OK );
+    Nvic_Get_PeriphIrq_Prio_ExpectAndReturn( UT_USART_NVIC, USART_NULL_PTR, NVIC_REQUEST_OK );
     Nvic_Get_PeriphIrq_Prio_IgnoreArg_irqPrio();
     TEST_ASSERT_EQUAL( USART_REQUEST_OK, Usart_Get_IrqPriority( UT_USART_BUS, &prio ) );
 
-    Nvic_Get_PeriphIrq_Prio_ExpectAndReturn( UT_USART_NVIC, NULL, NVIC_REQUEST_ERROR );
+    Nvic_Get_PeriphIrq_Prio_ExpectAndReturn( UT_USART_NVIC, USART_NULL_PTR, NVIC_REQUEST_ERROR );
     Nvic_Get_PeriphIrq_Prio_IgnoreArg_irqPrio();
     TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Get_IrqPriority( UT_USART_BUS, &prio ) );
 
@@ -1358,7 +1358,7 @@ void Ut_Usart_Interrupts_NvicHandling( void )
     TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Set_InterruptsActive( USART_BUS_CNT ) );
     TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Set_InterruptsInactive( USART_BUS_CNT ) );
     TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Set_IrqPriority( USART_BUS_CNT, 3u ) );
-    TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Get_IrqPriority( UT_USART_BUS, NULL ) );
+    TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Get_IrqPriority( UT_USART_BUS, USART_NULL_PTR ) );
 }
 
 
@@ -1394,8 +1394,8 @@ void Ut_Usart_DmaRequests_ActiveInactive( void )
     TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Set_DmaTxRequestInactive( USART_BUS_CNT ) );
     TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Set_DmaRxRequestActive( USART_BUS_CNT ) );
     TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Set_DmaRxRequestInactive( USART_BUS_CNT ) );
-    TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Get_DmaTxReqState( UT_USART_BUS, NULL ) );
-    TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Get_DmaRxReqState( UT_USART_BUS, NULL ) );
+    TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Get_DmaTxReqState( UT_USART_BUS, USART_NULL_PTR ) );
+    TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Get_DmaRxReqState( UT_USART_BUS, USART_NULL_PTR ) );
 }
 
 
@@ -1472,19 +1472,19 @@ void Ut_Usart_IrqRequests_InvalidArgs_Error( void )
 {
     TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Set_RxNotEmptyIrqActive( USART_BUS_CNT ) );
     TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Set_RxNotEmptyIrqInactive( USART_BUS_CNT ) );
-    TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Get_RxNotEmptyIrqState( UT_USART_BUS, NULL ) );
+    TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Get_RxNotEmptyIrqState( UT_USART_BUS, USART_NULL_PTR ) );
     TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Set_TxEmptyIrqActive( USART_BUS_CNT ) );
     TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Set_TxEmptyIrqInactive( USART_BUS_CNT ) );
-    TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Get_TxEmptyIrqState( UT_USART_BUS, NULL ) );
+    TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Get_TxEmptyIrqState( UT_USART_BUS, USART_NULL_PTR ) );
     TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Set_TxCompleteIrqActive( USART_BUS_CNT ) );
     TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Set_TxCompleteIrqInactive( USART_BUS_CNT ) );
-    TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Get_TxCompleteIrqState( UT_USART_BUS, NULL ) );
+    TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Get_TxCompleteIrqState( UT_USART_BUS, USART_NULL_PTR ) );
     TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Set_IdleIrqActive( USART_BUS_CNT ) );
     TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Set_IdleIrqInactive( USART_BUS_CNT ) );
-    TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Get_IdleIrqState( UT_USART_BUS, NULL ) );
+    TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Get_IdleIrqState( UT_USART_BUS, USART_NULL_PTR ) );
     TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Set_ErrorIrqActive( USART_BUS_CNT ) );
     TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Set_ErrorIrqInactive( USART_BUS_CNT ) );
-    TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Get_ErrorIrqState( UT_USART_BUS, NULL ) );
+    TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Get_ErrorIrqState( UT_USART_BUS, USART_NULL_PTR ) );
 }
 
 /* ================== DATA HANDLING - CONFIGURATION ========================= */
@@ -1492,7 +1492,7 @@ void Ut_Usart_IrqRequests_InvalidArgs_Error( void )
 /**
  * \brief   Usart_Set_DataConfig() rejects invalid configuration without access.
  *
- * \details NULL configuration, peripheral out of range, NULL RX buffer, RX buffer size 0,
+ * \details USART_NULL_PTR configuration, peripheral out of range, USART_NULL_PTR RX buffer, RX buffer size 0,
  *          TX / RX mode out of range, RX buffer mode and RX end mode out of range.
  *
  * \par Expected results
@@ -1502,10 +1502,10 @@ void Ut_Usart_Set_DataConfig_InvalidConfig_ErrorWithoutAccess( void )
 {
     usart_DataConfig_t dataConfig = Ut_Usart_Get_DataConfig( USART_XFER_MODE_ISR, UT_USART_RX_SIZE );
 
-    TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Set_DataConfig( UT_USART_BUS, NULL ) );
+    TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Set_DataConfig( UT_USART_BUS, USART_NULL_PTR ) );
     TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Set_DataConfig( USART_BUS_CNT, &dataConfig ) );
 
-    dataConfig.RxBuffer = NULL;
+    dataConfig.RxBuffer = USART_NULL_PTR;
     TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Set_DataConfig( UT_USART_BUS, &dataConfig ) );
 
     dataConfig = Ut_Usart_Get_DataConfig( USART_XFER_MODE_ISR, 0u );
@@ -1640,7 +1640,7 @@ void Ut_Usart_Get_DataConfig_NotInitialized_Error( void )
     usart_DataConfig_t readConfig;
 
     TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Get_DataConfig( UT_USART_BUS, &readConfig ) );
-    TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Get_DataConfig( UT_USART_BUS, NULL ) );
+    TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Get_DataConfig( UT_USART_BUS, USART_NULL_PTR ) );
     TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Get_DataConfig( USART_BUS_CNT, &readConfig ) );
 }
 
@@ -1648,7 +1648,7 @@ void Ut_Usart_Get_DataConfig_NotInitialized_Error( void )
 /**
  * \brief   Transmission / reception functions reject invalid state and arguments.
  *
- * \details Without data handling configuration: transmission start (valid data, NULL data,
+ * \details Without data handling configuration: transmission start (valid data, USART_NULL_PTR data,
  *          size 0, peripheral out of range), reception start, state / count getters with
  *          invalid arguments. With data handling of transmission only: reception start.
  *
@@ -1662,7 +1662,7 @@ void Ut_Usart_Set_TxStart_InvalidArgsOrNotInitialized_Error( void )
     usart_DataConfig_t    dataConfig = Ut_Usart_Get_DataConfig( USART_XFER_MODE_POLL, UT_USART_RX_SIZE );
 
     TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Set_TxStart( UT_USART_BUS, utUsart_TxBuf, 4u ) );
-    TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Set_TxStart( UT_USART_BUS, NULL, 4u ) );
+    TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Set_TxStart( UT_USART_BUS, USART_NULL_PTR, 4u ) );
     TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Set_TxStart( UT_USART_BUS, utUsart_TxBuf, 0u ) );
     TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Set_TxStart( USART_BUS_CNT, utUsart_TxBuf, 4u ) );
     TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Set_RxStart( UT_USART_BUS ) );
@@ -1674,11 +1674,11 @@ void Ut_Usart_Set_TxStart_InvalidArgsOrNotInitialized_Error( void )
     TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Set_TxStop( USART_BUS_CNT ) );
     TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Set_RxStop( USART_BUS_CNT ) );
 
-    TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Get_TxState( UT_USART_BUS, NULL ) );
+    TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Get_TxState( UT_USART_BUS, USART_NULL_PTR ) );
     TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Get_TxState( USART_BUS_CNT, &state ) );
-    TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Get_RxState( UT_USART_BUS, NULL ) );
+    TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Get_RxState( UT_USART_BUS, USART_NULL_PTR ) );
     TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Get_RxState( USART_BUS_CNT, &state ) );
-    TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Get_RxCount( UT_USART_BUS, NULL ) );
+    TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Get_RxCount( UT_USART_BUS, USART_NULL_PTR ) );
     TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Get_RxCount( USART_BUS_CNT, &rxCnt ) );
 
     dataConfig.RxMode = USART_XFER_MODE_NONE;
@@ -2273,12 +2273,12 @@ void Ut_Usart_Dma_CircularBufferUsart6_CircularStream( void )
 
     dataConfig.TxMode         = USART_XFER_MODE_NONE;
     dataConfig.RxBufferMode   = USART_BUFFER_MODE_CIRCULAR;
-    dataConfig.RxHalfCallback = NULL;
+    dataConfig.RxHalfCallback = USART_NULL_PTR;
     dataConfig.RxDma          = USART_RX_DMA_BUS6_DMA2_STREAM2;
 
     Ut_Usart_Stub_DmaMocks();
     Nvic_Set_PeriphIrq_Prio_ExpectAndReturn( NVIC_PERIPH_IRQ_USART6, UT_USART_PRIO, NVIC_REQUEST_OK );
-    Nvic_Set_PeriphIrq_Handler_ExpectAndReturn( NVIC_PERIPH_IRQ_USART6, NULL, NVIC_REQUEST_OK );
+    Nvic_Set_PeriphIrq_Handler_ExpectAndReturn( NVIC_PERIPH_IRQ_USART6, USART_NULL_PTR, NVIC_REQUEST_OK );
     Nvic_Set_PeriphIrq_Handler_IgnoreArg_irqHandler();
     Nvic_Set_PeriphIrq_Active_ExpectAndReturn( NVIC_PERIPH_IRQ_USART6, NVIC_REQUEST_OK );
 
@@ -2612,7 +2612,7 @@ void Ut_Usart_Dma_TxStartStreamError_Error( void )
 
     Ut_Usart_Set_DataConfig( &dataConfig );
 
-    Dma_Set_TransferActive_Stub( NULL );
+    Dma_Set_TransferActive_Stub( USART_NULL_PTR );
     Dma_Set_TransferActive_ExpectAndReturn( UT_USART_DMA, UT_USART_DMA_TX_STREAM, DMA_REQUEST_ERROR );
 
     TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Set_TxStart( UT_USART_BUS, utUsart_TxBuf, 2u ) );
@@ -2637,7 +2637,7 @@ void Ut_Usart_Dma_RxStartStreamError_Error( void )
 
     Ut_Usart_Set_DataConfig( &dataConfig );
 
-    Dma_Set_TransferActive_Stub( NULL );
+    Dma_Set_TransferActive_Stub( USART_NULL_PTR );
     Dma_Set_TransferActive_ExpectAndReturn( UT_USART_DMA, UT_USART_DMA_RX_STREAM, DMA_REQUEST_ERROR );
 
     TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Set_RxStart( UT_USART_BUS ) );
@@ -2792,8 +2792,8 @@ void Ut_Usart_Dma_OtherPeriphCallbacks_OwnPeripheralReported( void )
     for( uint32_t idx = 0u; ( sizeof( periphLut ) / sizeof( periphLut[ 0u ] ) ) > idx; idx++ )
     {
         usart_DataConfig_t         dataConfig = Ut_Usart_Get_DataConfig( USART_XFER_MODE_DMA, UT_USART_RX_SIZE );
-        const dma_ConfigStruct_t * txConfig   = NULL;
-        const dma_ConfigStruct_t * rxConfig   = NULL;
+        const dma_ConfigStruct_t * txConfig   = USART_NULL_PTR;
+        const dma_ConfigStruct_t * rxConfig   = USART_NULL_PTR;
 
         dataConfig.TxDma = periphLut[ idx ].TxDma;
         dataConfig.RxDma = periphLut[ idx ].RxDma;
@@ -2801,7 +2801,7 @@ void Ut_Usart_Dma_OtherPeriphCallbacks_OwnPeripheralReported( void )
         Ut_Usart_Stub_PeriphMocks();
         Ut_Usart_Stub_DmaMocks();
         Nvic_Set_PeriphIrq_Handler_Stub( Ut_Usart_NvicAnyHandlerStub );
-        utUsart_AnyIsr        = NULL;
+        utUsart_AnyIsr        = USART_NULL_PTR;
         utUsart_DmaInitCnt    = 0u;
         utUsart_RxHalfCnt     = 0u;
         utUsart_RxCompleteCnt = 0u;
@@ -2968,7 +2968,7 @@ static void Ut_Usart_Expect_ClockState( rcc_PeriphId_t periphId, rcc_FunctionSta
     reportedIdx                  = ( reportedIdx + 1u ) % 8u;
     reportedState[ reportedIdx ] = clockState;
 
-    Rcc_Get_PeriphState_ExpectAndReturn( periphId, NULL, RCC_REQUEST_OK );
+    Rcc_Get_PeriphState_ExpectAndReturn( periphId, USART_NULL_PTR, RCC_REQUEST_OK );
     Rcc_Get_PeriphState_IgnoreArg_funcState();
     Rcc_Get_PeriphState_ReturnThruPtr_funcState( &reportedState[ reportedIdx ] );
 }
@@ -2989,7 +2989,7 @@ static void Ut_Usart_Expect_PeriphClk( rcc_PeriphId_t periphId, rcc_FreqHz_t clo
     reportedIdx                = ( reportedIdx + 1u ) % 8u;
     reportedClk[ reportedIdx ] = clockHz;
 
-    Rcc_Get_PeriphClk_ExpectAndReturn( periphId, NULL, RCC_REQUEST_OK );
+    Rcc_Get_PeriphClk_ExpectAndReturn( periphId, USART_NULL_PTR, RCC_REQUEST_OK );
     Rcc_Get_PeriphClk_IgnoreArg_periphClk();
     Rcc_Get_PeriphClk_ReturnThruPtr_periphClk( &reportedClk[ reportedIdx ] );
 }

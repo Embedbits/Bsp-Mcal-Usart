@@ -337,7 +337,7 @@ void It_Usart_Init_ClockInactive_ClockActivatedAndBaudrateSet( void )
     TEST_ASSERT_EQUAL( RCC_REQUEST_OK, Rcc_Get_PeriphState( IT_USART_RCC, &clockState ) );
     TEST_ASSERT_EQUAL( RCC_FUNCTION_INACTIVE, clockState );
 
-    ItUsart_Init_Bus( USART_DATA_WIDTH_8, USART_PARITY_NONE, NULL );
+    ItUsart_Init_Bus( USART_DATA_WIDTH_8, USART_PARITY_NONE, USART_NULL_PTR );
 
     TEST_ASSERT_EQUAL( RCC_REQUEST_OK, Rcc_Get_PeriphState( IT_USART_RCC, &clockState ) );
     TEST_ASSERT_EQUAL( RCC_FUNCTION_ACTIVE, clockState );
@@ -367,7 +367,7 @@ void It_Usart_Deinit_ClockDeactivated( void )
 {
     rcc_FunctionState_t clockState = RCC_FUNCTION_ACTIVE;
 
-    ItUsart_Init_Bus( USART_DATA_WIDTH_8, USART_PARITY_NONE, NULL );
+    ItUsart_Init_Bus( USART_DATA_WIDTH_8, USART_PARITY_NONE, USART_NULL_PTR );
 
     TEST_ASSERT_EQUAL( USART_REQUEST_OK, Usart_Deinit( IT_USART_BUS ) );
     TEST_ASSERT_EQUAL( RCC_REQUEST_OK, Rcc_Get_PeriphState( IT_USART_RCC, &clockState ) );
@@ -386,7 +386,7 @@ void It_Usart_Deinit_ClockDeactivated( void )
  */
 void It_Usart_SendData_HalfDuplexEcho_BytesReceived( void )
 {
-    ItUsart_Init_Bus( USART_DATA_WIDTH_8, USART_PARITY_NONE, NULL );
+    ItUsart_Init_Bus( USART_DATA_WIDTH_8, USART_PARITY_NONE, USART_NULL_PTR );
 
     (void)Usart_ReadData( IT_USART_BUS );
 
@@ -412,7 +412,7 @@ void It_Usart_SendData_HalfDuplexEcho_BytesReceived( void )
  */
 void It_Usart_SendData_NineBitOddParity_DataReceived( void )
 {
-    ItUsart_Init_Bus( USART_DATA_WIDTH_9, USART_PARITY_ODD, NULL );
+    ItUsart_Init_Bus( USART_DATA_WIDTH_9, USART_PARITY_ODD, USART_NULL_PTR );
     TEST_ASSERT_EQUAL( USART_REQUEST_OK, Usart_Set_StopBits( IT_USART_BUS, USART_STOP_BITS_2 ) );
 
     (void)Usart_ReadData( IT_USART_BUS );
@@ -992,7 +992,7 @@ void It_Usart_Pair_IdleEndMode_RxEndWithByteCount( void )
  *
  * \param dataWidth  [in]: Data width (incl. parity bit)
  * \param parity     [in]: Parity
- * \param dataConfig [in]: Data handling configuration (NULL - no data handling)
+ * \param dataConfig [in]: Data handling configuration (USART_NULL_PTR - no data handling)
  */
 static void ItUsart_Init_Bus( usart_DataWidth_t dataWidth,
                               usart_Parity_t parity,

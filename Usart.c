@@ -214,7 +214,7 @@ usart_ModuleVersion_t Usart_Get_ModuleVersion( void )
  * \note In half-duplex mode TX pin is configured as open-drain with pull-up
  *       (TX pin is released by peripheral when no data are transmitted).
  *
- * \param usartConfig [in]: Pointer to configuration structure. Must not be NULL.
+ * \param usartConfig [in]: Pointer to configuration structure. Must not be USART_NULL_PTR.
  * \return State of request execution. Returns \ref USART_REQUEST_OK if request was
  *         success, otherwise returns \ref USART_REQUEST_ERROR.
  */
@@ -247,6 +247,10 @@ usart_RequestState_t Usart_Init( usart_BusConfig_t * const usartConfig )
             {
                 retState = USART_REQUEST_ERROR;
             }
+            else
+            {
+                /* No action required */
+            }
         }
         else
         {
@@ -262,11 +266,23 @@ usart_RequestState_t Usart_Init( usart_BusConfig_t * const usartConfig )
             {
                 rccRequestState = Rcc_Set_ResetInactive( usart_PeriphConf[ usartId ].PeriphRcc );
             }
+            else
+            {
+                /* Previous step failed */
+            }
 
             if( RCC_REQUEST_OK != rccRequestState )
             {
                 retState = USART_REQUEST_ERROR;
             }
+            else
+            {
+                /* No action required */
+            }
+        }
+        else
+        {
+            /* No action required */
         }
 
         /*---------- USART peripheral GPIO initialization section ------------*/
@@ -328,61 +344,109 @@ usart_RequestState_t Usart_Init( usart_BusConfig_t * const usartConfig )
         {
             retState = Usart_Set_PeriphInactive( usartId );
         }
+        else
+        {
+            /* No action required */
+        }
 
         if( USART_REQUEST_ERROR != retState )
         {
             /* Over-sampling configuration must be executed before baud-rate configuration */
             retState = Usart_Set_Oversampling( usartId, usartConfig->Oversampling );
         }
+        else
+        {
+            /* No action required */
+        }
 
         if( USART_REQUEST_ERROR != retState )
         {
             retState = Usart_Set_Baudrate( usartId, usartConfig->BaudRate );
+        }
+        else
+        {
+            /* No action required */
         }
 
         if( USART_REQUEST_ERROR != retState )
         {
             retState = Usart_Set_DataWidth( usartId, usartConfig->DataWidth );
         }
+        else
+        {
+            /* No action required */
+        }
 
         if( USART_REQUEST_ERROR != retState )
         {
             retState = Usart_Set_StopBits( usartId, usartConfig->StopBits );
+        }
+        else
+        {
+            /* No action required */
         }
 
         if( USART_REQUEST_ERROR != retState )
         {
             retState = Usart_Set_Parity( usartId, usartConfig->Parity );
         }
+        else
+        {
+            /* No action required */
+        }
 
         if( USART_REQUEST_ERROR != retState )
         {
             retState = Usart_Set_TransferMode( usartId, usartConfig->TransferMode );
+        }
+        else
+        {
+            /* No action required */
         }
 
         if( USART_REQUEST_ERROR != retState )
         {
             retState = Usart_Set_FlowControl( usartId, usartConfig->HwFlowControl );
         }
+        else
+        {
+            /* No action required */
+        }
 
         if( USART_REQUEST_ERROR != retState )
         {
             retState = Usart_Set_HalfDuplexState( usartId, usartConfig->HalfDuplex );
+        }
+        else
+        {
+            /* No action required */
         }
 
         if( USART_REQUEST_ERROR != retState )
         {
             retState = Usart_Set_DriverEnableState( usartId, usartConfig->DriverEnableMode );
         }
+        else
+        {
+            /* No action required */
+        }
 
         if( USART_REQUEST_ERROR != retState )
         {
             retState = Usart_Set_DriverEnablePolarity( usartId, usartConfig->DriverEnablePolarity );
         }
+        else
+        {
+            /* No action required */
+        }
 
         if( USART_REQUEST_ERROR != retState )
         {
             retState = Usart_Set_PinLevels( usartId, usartConfig->RxPinOperationLevels, usartConfig->TxPinOperationLevels );
+        }
+        else
+        {
+            /* No action required */
         }
 
         if( USART_REQUEST_ERROR != retState )
@@ -395,6 +459,10 @@ usart_RequestState_t Usart_Init( usart_BusConfig_t * const usartConfig )
             {
                 retState = Usart_Set_RxTimeoutInactive( usartId );
             }
+        }
+        else
+        {
+            /* No action required */
         }
 
         if( USART_REQUEST_ERROR != retState )
@@ -659,8 +727,16 @@ usart_RequestState_t Usart_Get_PeriphState( usart_PeriphId_t usartId, usart_Flag
     {
         const uint32_t regValue = LL_USART_IsEnabled( usart_PeriphConf[ usartId ].PeriphReg );
 
-        *reqState = ( 0u != regValue ) ? USART_FLAG_ACTIVE : USART_FLAG_INACTIVE;
-        retValue  = USART_REQUEST_OK;
+        if( 0u != regValue )
+        {
+            *reqState = USART_FLAG_ACTIVE;
+        }
+        else
+        {
+            *reqState = USART_FLAG_INACTIVE;
+        }
+
+        retValue = USART_REQUEST_OK;
     }
     else
     {
@@ -702,6 +778,10 @@ usart_RequestState_t Usart_Set_Baudrate( usart_PeriphId_t usartId, usart_Baudrat
         {
             retValue = Usart_Get_ExpectedBrr( usartPeriphClk, oversampling, baudrate, &brrValue );
         }
+        else
+        {
+            /* No action required */
+        }
 
         if( USART_REQUEST_OK == retValue )
         {
@@ -711,6 +791,10 @@ usart_RequestState_t Usart_Set_Baudrate( usart_PeriphId_t usartId, usart_Baudrat
                                   baudrate );
 
             retValue = Usart_Verify_RegBits( &usart_PeriphConf[ usartId ].PeriphReg->BRR, USART_BRR_DIV_Mantissa | USART_BRR_DIV_Fraction, brrValue );
+        }
+        else
+        {
+            /* Previous step failed */
         }
     }
     else
@@ -753,7 +837,14 @@ usart_RequestState_t Usart_Get_Baudrate( usart_PeriphId_t usartId, usart_Baudrat
                                               oversampling );
 
             /* Baud-rate 0 - BRR register is not configured */
-            retValue = ( 0u != *baudrate ) ? USART_REQUEST_OK : USART_REQUEST_ERROR;
+            if( 0u != *baudrate )
+            {
+                retValue = USART_REQUEST_OK;
+            }
+            else
+            {
+                retValue = USART_REQUEST_ERROR;
+            }
         }
         else
         {
@@ -865,6 +956,10 @@ usart_RequestState_t Usart_Set_StopBits( usart_PeriphId_t usartId, usart_StopBit
             LL_USART_SetStopBitsLength( usart_PeriphConf[ usartId ].PeriphReg, stopBits );
 
             retValue = Usart_Verify_RegBits( &usart_PeriphConf[ usartId ].PeriphReg->CR2, USART_CR2_STOP, stopBits );
+        }
+        else
+        {
+            /* Previous step failed */
         }
     }
     else
@@ -1084,7 +1179,14 @@ usart_RequestState_t Usart_Set_FlowControl( usart_PeriphId_t usartId, usart_Flow
             USART_TypeDef * const periphReg = usart_PeriphConf[ usartId ].PeriphReg;
             const uint32_t        ctsValue  = (uint32_t)flowControl & USART_CR3_CTSE;
 
-            usart_RtsRequest[ usartId ] = ( 0u != ( (uint32_t)flowControl & USART_CR3_RTSE ) ) ? USART_FUNCTION_ACTIVE : USART_FUNCTION_INACTIVE;
+            if( 0u != ( (uint32_t)flowControl & USART_CR3_RTSE ) )
+            {
+                usart_RtsRequest[ usartId ] = USART_FUNCTION_ACTIVE;
+            }
+            else
+            {
+                usart_RtsRequest[ usartId ] = USART_FUNCTION_INACTIVE;
+            }
 
             /* CTS is applied directly, RTS output follows the USART and receiver state */
             LL_USART_SetHWFlowCtrl( periphReg, ctsValue | ( periphReg->CR3 & USART_CR3_RTSE ) );
@@ -1099,6 +1201,10 @@ usart_RequestState_t Usart_Set_FlowControl( usart_PeriphId_t usartId, usart_Flow
             {
                 /* CTS was not configured */
             }
+        }
+        else
+        {
+            /* Previous step failed */
         }
     }
     else
@@ -1126,7 +1232,16 @@ usart_RequestState_t Usart_Get_FlowControl( usart_PeriphId_t usartId, usart_Flow
         ( USART_NULL_PTR != flowControl )    )
     {
         /* RTS is reported as requested - RTSE is set only while UE and RE are set */
-        const uint32_t rtsValue = ( USART_FUNCTION_ACTIVE == usart_RtsRequest[ usartId ] ) ? USART_CR3_RTSE : 0u;
+        uint32_t rtsValue = 0u;
+
+        if( USART_FUNCTION_ACTIVE == usart_RtsRequest[ usartId ] )
+        {
+            rtsValue = USART_CR3_RTSE;
+        }
+        else
+        {
+            rtsValue = 0u;
+        }
 
         *flowControl = (usart_FlowControl_t)( ( LL_USART_GetHWFlowCtrl( usart_PeriphConf[ usartId ].PeriphReg ) & USART_CR3_CTSE ) | rtsValue );
         retValue     = USART_REQUEST_OK;
@@ -1490,7 +1605,18 @@ usart_RequestState_t Usart_Set_RxTimeoutActive( usart_PeriphId_t usartId, usart_
  */
 usart_RequestState_t Usart_Set_RxTimeoutInactive( usart_PeriphId_t usartId )
 {
-    return ( ( USART_BUS_CNT > usartId ) ? USART_REQUEST_OK : USART_REQUEST_ERROR );
+    usart_RequestState_t retState = USART_REQUEST_ERROR;
+
+    if( USART_BUS_CNT > usartId )
+    {
+        retState = USART_REQUEST_OK;
+    }
+    else
+    {
+        retState = USART_REQUEST_ERROR;
+    }
+
+    return ( retState );
 }
 
 
@@ -1660,6 +1786,10 @@ void Usart_SendData( usart_PeriphId_t usartId, usart_TxData_t txData )
     {
         LL_USART_TransmitData8( usart_PeriphConf[ usartId ].PeriphReg, txData );
     }
+    else
+    {
+        /* No action required */
+    }
 }
 
 
@@ -1679,6 +1809,10 @@ usart_RxData_t Usart_ReadData( usart_PeriphId_t usartId )
     if( USART_BUS_CNT > usartId )
     {
         rxData = LL_USART_ReceiveData8( usart_PeriphConf[ usartId ].PeriphReg );
+    }
+    else
+    {
+        /* No action required */
     }
 
     return ( rxData );
@@ -1701,7 +1835,7 @@ usart_RxData_t Usart_ReadData( usart_PeriphId_t usartId )
  *
  * \param usartId    [in]: USART/UART peripheral identification, value from \ref usart_PeriphId_t
  * \param dataConfig [in]: Pointer to data handling configuration \ref usart_DataConfig_t.
- *                         Must not be NULL. The configuration is copied.
+ *                         Must not be USART_NULL_PTR. The configuration is copied.
  *
  * \return State of request execution. Returns \ref USART_REQUEST_OK if request was
  *         success, otherwise returns \ref USART_REQUEST_ERROR.
@@ -1753,7 +1887,7 @@ usart_RequestState_t Usart_Set_DataConfig( usart_PeriphId_t usartId, const usart
  * \brief Returns the active data handling configuration
  *
  * \param usartId     [in]: USART/UART peripheral identification, value from \ref usart_PeriphId_t
- * \param dataConfig [out]: Pointer to store the data handling configuration. Must not be NULL.
+ * \param dataConfig [out]: Pointer to store the data handling configuration. Must not be USART_NULL_PTR.
  *
  * \return State of request execution. Returns \ref USART_REQUEST_OK if request was success,
  *         otherwise (also if data handling is not initialized) returns \ref USART_REQUEST_ERROR.
@@ -1795,7 +1929,7 @@ usart_RequestState_t Usart_Get_DataConfig( usart_PeriphId_t usartId, usart_DataC
  *        transmission is running. Otherwise \ref USART_REQUEST_ERROR is returned.
  *
  * \param usartId  [in]: USART/UART peripheral identification, value from \ref usart_PeriphId_t
- * \param txData   [in]: Data to be transmitted. Must not be NULL and must stay valid until the
+ * \param txData   [in]: Data to be transmitted. Must not be USART_NULL_PTR and must stay valid until the
  *                       end of the transmission.
  * \param txSize   [in]: Count of bytes to be transmitted (> 0)
  *
@@ -1888,7 +2022,7 @@ usart_RequestState_t Usart_Set_TxStop( usart_PeriphId_t usartId )
  *
  * \param usartId  [in]: USART/UART peripheral identification, value from \ref usart_PeriphId_t
  * \param txState [out]: Pointer to store the state - \ref USART_FUNCTION_ACTIVE from
- *                       Usart_Set_TxStart() until the last stop bit is sent. Must not be NULL.
+ *                       Usart_Set_TxStart() until the last stop bit is sent. Must not be USART_NULL_PTR.
  *
  * \return State of request execution. Returns \ref USART_REQUEST_OK if request was
  *         success, otherwise returns \ref USART_REQUEST_ERROR.
@@ -2007,7 +2141,7 @@ usart_RequestState_t Usart_Set_RxStop( usart_PeriphId_t usartId )
  * \param usartId  [in]: USART/UART peripheral identification, value from \ref usart_PeriphId_t
  * \param rxState [out]: Pointer to store the state - \ref USART_FUNCTION_ACTIVE from
  *                       Usart_Set_RxStart() until stop (one shot buffer full / end of message,
- *                       Usart_Set_RxStop()). Must not be NULL.
+ *                       Usart_Set_RxStop()). Must not be USART_NULL_PTR.
  *
  * \return State of request execution. Returns \ref USART_REQUEST_OK if request was
  *         success, otherwise returns \ref USART_REQUEST_ERROR.
@@ -2036,7 +2170,7 @@ usart_RequestState_t Usart_Get_RxState( usart_PeriphId_t usartId, usart_Function
  *        write position in RxBuffer (circular)
  *
  * \param usartId [in]: USART/UART peripheral identification, value from \ref usart_PeriphId_t
- * \param rxCnt  [out]: Pointer to store the count of received bytes. Must not be NULL.
+ * \param rxCnt  [out]: Pointer to store the count of received bytes. Must not be USART_NULL_PTR.
  *
  * \return State of request execution. Returns \ref USART_REQUEST_OK if request was success,
  *         otherwise (also if reception is not used) returns \ref USART_REQUEST_ERROR.
@@ -2297,8 +2431,16 @@ usart_RequestState_t Usart_Get_DmaTxReqState( usart_PeriphId_t usartId, usart_Fl
     {
         uint32_t regValue = LL_USART_IsEnabledDMAReq_TX( usart_PeriphConf[ usartId ].PeriphReg );
 
-        *reqState = ( 0u != regValue ) ? USART_FLAG_ACTIVE : USART_FLAG_INACTIVE;
-        retValue  = USART_REQUEST_OK;
+        if( 0u != regValue )
+        {
+            *reqState = USART_FLAG_ACTIVE;
+        }
+        else
+        {
+            *reqState = USART_FLAG_INACTIVE;
+        }
+
+        retValue = USART_REQUEST_OK;
     }
     else
     {
@@ -2381,8 +2523,16 @@ usart_RequestState_t Usart_Get_DmaRxReqState( usart_PeriphId_t usartId, usart_Fl
     {
         uint32_t regValue = LL_USART_IsEnabledDMAReq_RX( usart_PeriphConf[ usartId ].PeriphReg );
 
-        *reqState = ( 0u != regValue ) ? USART_FLAG_ACTIVE : USART_FLAG_INACTIVE;
-        retValue  = USART_REQUEST_OK;
+        if( 0u != regValue )
+        {
+            *reqState = USART_FLAG_ACTIVE;
+        }
+        else
+        {
+            *reqState = USART_FLAG_INACTIVE;
+        }
+
+        retValue = USART_REQUEST_OK;
     }
     else
     {
@@ -2466,8 +2616,16 @@ usart_RequestState_t Usart_Get_RxNotEmptyIrqState( usart_PeriphId_t usartId, usa
     {
         uint32_t regValue = LL_USART_IsEnabledIT_RXNE( usart_PeriphConf[ usartId ].PeriphReg );
 
-        *reqState = ( 0u != regValue ) ? USART_FLAG_ACTIVE : USART_FLAG_INACTIVE;
-        retValue  = USART_REQUEST_OK;
+        if( 0u != regValue )
+        {
+            *reqState = USART_FLAG_ACTIVE;
+        }
+        else
+        {
+            *reqState = USART_FLAG_INACTIVE;
+        }
+
+        retValue = USART_REQUEST_OK;
     }
     else
     {
@@ -2551,8 +2709,16 @@ usart_RequestState_t Usart_Get_TxEmptyIrqState( usart_PeriphId_t usartId, usart_
     {
         uint32_t regValue = LL_USART_IsEnabledIT_TXE( usart_PeriphConf[ usartId ].PeriphReg );
 
-        *reqState = ( 0u != regValue ) ? USART_FLAG_ACTIVE : USART_FLAG_INACTIVE;
-        retValue  = USART_REQUEST_OK;
+        if( 0u != regValue )
+        {
+            *reqState = USART_FLAG_ACTIVE;
+        }
+        else
+        {
+            *reqState = USART_FLAG_INACTIVE;
+        }
+
+        retValue = USART_REQUEST_OK;
     }
     else
     {
@@ -2636,8 +2802,16 @@ usart_RequestState_t Usart_Get_TxCompleteIrqState( usart_PeriphId_t usartId, usa
     {
         uint32_t regValue = LL_USART_IsEnabledIT_TC( usart_PeriphConf[ usartId ].PeriphReg );
 
-        *reqState = ( 0u != regValue ) ? USART_FLAG_ACTIVE : USART_FLAG_INACTIVE;
-        retValue  = USART_REQUEST_OK;
+        if( 0u != regValue )
+        {
+            *reqState = USART_FLAG_ACTIVE;
+        }
+        else
+        {
+            *reqState = USART_FLAG_INACTIVE;
+        }
+
+        retValue = USART_REQUEST_OK;
     }
     else
     {
@@ -2664,9 +2838,15 @@ usart_RequestState_t Usart_Set_IdleIrqActive( usart_PeriphId_t usartId )
 
     if( USART_BUS_CNT > usartId )
     {
-        if( 0u != LL_USART_IsActiveFlag_IDLE( usart_PeriphConf[ usartId ].PeriphReg ) )
+        const uint32_t idleFlag = LL_USART_IsActiveFlag_IDLE( usart_PeriphConf[ usartId ].PeriphReg );
+
+        if( 0u != idleFlag )
         {
             LL_USART_ClearFlag_IDLE( usart_PeriphConf[ usartId ].PeriphReg );
+        }
+        else
+        {
+            /* No action required */
         }
 
         LL_USART_EnableIT_IDLE( usart_PeriphConf[ usartId ].PeriphReg );
@@ -2725,8 +2905,16 @@ usart_RequestState_t Usart_Get_IdleIrqState( usart_PeriphId_t usartId, usart_Fla
     {
         uint32_t regValue = LL_USART_IsEnabledIT_IDLE( usart_PeriphConf[ usartId ].PeriphReg );
 
-        *reqState = ( 0u != regValue ) ? USART_FLAG_ACTIVE : USART_FLAG_INACTIVE;
-        retValue  = USART_REQUEST_OK;
+        if( 0u != regValue )
+        {
+            *reqState = USART_FLAG_ACTIVE;
+        }
+        else
+        {
+            *reqState = USART_FLAG_INACTIVE;
+        }
+
+        retValue = USART_REQUEST_OK;
     }
     else
     {
@@ -2764,7 +2952,18 @@ usart_RequestState_t Usart_Set_RxTimeoutIrqActive( usart_PeriphId_t usartId )
  */
 usart_RequestState_t Usart_Set_RxTimeoutIrqInactive( usart_PeriphId_t usartId )
 {
-    return ( ( USART_BUS_CNT > usartId ) ? USART_REQUEST_OK : USART_REQUEST_ERROR );
+    usart_RequestState_t retState = USART_REQUEST_ERROR;
+
+    if( USART_BUS_CNT > usartId )
+    {
+        retState = USART_REQUEST_OK;
+    }
+    else
+    {
+        retState = USART_REQUEST_ERROR;
+    }
+
+    return ( retState );
 }
 
 
@@ -2820,6 +3019,10 @@ usart_RequestState_t Usart_Set_ErrorIrqActive( usart_PeriphId_t usartId )
         {
             ( void ) LL_USART_ReceiveData9( usart_PeriphConf[ usartId ].PeriphReg );
         }
+        else
+        {
+            /* No action required */
+        }
 
         LL_USART_EnableIT_ERROR( usart_PeriphConf[ usartId ].PeriphReg );
         LL_USART_EnableIT_PE( usart_PeriphConf[ usartId ].PeriphReg );
@@ -2829,6 +3032,10 @@ usart_RequestState_t Usart_Set_ErrorIrqActive( usart_PeriphId_t usartId )
         if( USART_REQUEST_OK == retValue )
         {
             retValue = Usart_Verify_RegBits( &usart_PeriphConf[ usartId ].PeriphReg->CR1, USART_CR1_PEIE, USART_CR1_PEIE );
+        }
+        else
+        {
+            /* Previous step failed */
         }
     }
     else
@@ -2864,6 +3071,10 @@ usart_RequestState_t Usart_Set_ErrorIrqInactive( usart_PeriphId_t usartId )
         if( USART_REQUEST_OK == retValue )
         {
             retValue = Usart_Verify_RegBits( &usart_PeriphConf[ usartId ].PeriphReg->CR1, USART_CR1_PEIE, 0u );
+        }
+        else
+        {
+            /* Previous step failed */
         }
     }
     else
@@ -3093,8 +3304,17 @@ static usart_RequestState_t Usart_Set_RtsOutput( usart_PeriphId_t usartId, uint3
     {
         USART_TypeDef * const periphReg  = usart_PeriphConf[ usartId ].PeriphReg;
         const uint32_t        rxOnMask   = USART_CR1_UE | USART_CR1_RE;
-        const uint32_t        rtsValue   = ( ( USART_FUNCTION_ACTIVE == usart_RtsRequest[ usartId ] ) &&
-                                             ( rxOnMask              == ( cr1Value & rxOnMask )    )    ) ? USART_CR3_RTSE : 0u;
+        uint32_t              rtsValue   = 0u;
+
+        if( ( USART_FUNCTION_ACTIVE == usart_RtsRequest[ usartId ] ) &&
+            ( rxOnMask              == ( cr1Value & rxOnMask )     )    )
+        {
+            rtsValue = USART_CR3_RTSE;
+        }
+        else
+        {
+            rtsValue = 0u;
+        }
 
         if( 0u != rtsValue )
         {
@@ -3375,7 +3595,7 @@ static usart_RequestState_t Usart_Set_XferDeinit( usart_PeriphId_t usartId )
  * \brief Returns whether the USART interrupt is used by the data handling (any direction in
  *        DMA or ISR mode)
  *
- * \param dataConfig [in]: Pointer to data handling configuration. Must not be NULL.
+ * \param dataConfig [in]: Pointer to data handling configuration. Must not be USART_NULL_PTR.
  *
  * \return \ref USART_FUNCTION_ACTIVE if the USART interrupt is used, otherwise
  *         \ref USART_FUNCTION_INACTIVE.
@@ -3411,7 +3631,7 @@ static usart_FunctionState_t Usart_Get_IrqUsed( const usart_DataConfig_t * const
  * \brief Configuration check of unused direction (USART_XFER_MODE_NONE)
  *
  * \param usartId    [in]: USART/UART peripheral identification, value from \ref usart_PeriphId_t
- * \param dataConfig [in]: Pointer to data handling configuration. Must not be NULL.
+ * \param dataConfig [in]: Pointer to data handling configuration. Must not be USART_NULL_PTR.
  *
  * \return Returns \ref USART_REQUEST_OK for valid parameters, otherwise \ref USART_REQUEST_ERROR.
  */
@@ -3479,7 +3699,7 @@ static usart_RequestState_t Usart_None_XferStart( usart_PeriphId_t usartId )
  * \brief Returns CMSIS register pointer of a USART/UART peripheral (for data transfer handlers)
  *
  * \param usartId    [in]: USART/UART peripheral identification, value from \ref usart_PeriphId_t
- * \param periphReg [out]: Pointer to store the register pointer. Must not be NULL.
+ * \param periphReg [out]: Pointer to store the register pointer. Must not be USART_NULL_PTR.
  *
  * \return Function processing state. Returns \ref USART_REQUEST_OK if request
  *         was processed without problems. Otherwise returns \ref USART_REQUEST_ERROR.
@@ -3507,7 +3727,7 @@ usart_RequestState_t Usart_Get_PeriphReg( usart_PeriphId_t usartId, USART_TypeDe
  * \brief Returns data handling context of a USART/UART peripheral (for data transfer handlers)
  *
  * \param usartId      [in]: USART/UART peripheral identification, value from \ref usart_PeriphId_t
- * \param xferContext [out]: Pointer to store the context pointer. Must not be NULL.
+ * \param xferContext [out]: Pointer to store the context pointer. Must not be USART_NULL_PTR.
  *
  * \return Function processing state. Returns \ref USART_REQUEST_OK if request
  *         was processed without problems. Otherwise returns \ref USART_REQUEST_ERROR.
@@ -3570,10 +3790,10 @@ usart_RequestState_t Usart_Set_RxFlagsClear( usart_PeriphId_t usartId )
  * \brief Returns the next byte of the running transmission (ISR / POLL mode)
  *
  * \param usartId    [in]: USART/UART peripheral identification, value from \ref usart_PeriphId_t
- * \param txData    [out]: Pointer to store the byte. Must not be NULL.
+ * \param txData    [out]: Pointer to store the byte. Must not be USART_NULL_PTR.
  * \param dataValid [out]: Pointer to store \ref USART_FUNCTION_ACTIVE if a byte was returned,
  *                         \ref USART_FUNCTION_INACTIVE if all bytes were already taken or no
- *                         transmission is running. Must not be NULL.
+ *                         transmission is running. Must not be USART_NULL_PTR.
  *
  * \return Function processing state. Returns \ref USART_REQUEST_OK if request
  *         was processed without problems. Otherwise returns \ref USART_REQUEST_ERROR.

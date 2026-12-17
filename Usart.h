@@ -53,6 +53,10 @@ typedef struct
 /** Busy-wait iteration budget used for register read-back (common for all Usart module files) */
 #define USART_TIMEOUT_RAW                       ( (usart_TimeoutCnt_t)0x84FCBu )
 
+/** Samples per bit with over-sampling by 8 and by 16 */
+#define USART_SAMPLES_PER_BIT_8                 ( 8u )
+#define USART_SAMPLES_PER_BIT_16                ( 16u )
+
 /** Minimal value of USARTDIV mantissa (BRR register) */
 #define USART_BRR_MANTISSA_MIN                  ( 1u )
 
@@ -110,12 +114,12 @@ static inline usart_RequestState_t Usart_Get_ExpectedBrr( usart_FreqHz_t periphC
     {
         if( USART_OVERSAMPLING_8 == oversampling )
         {
-            mantissa  = periphClock / ( baudrate * 8u );
+            mantissa  = periphClock / ( baudrate * USART_SAMPLES_PER_BIT_8 );
             *brrValue = (uint16_t)__LL_USART_DIV_SAMPLING8( periphClock, baudrate );
         }
         else
         {
-            mantissa  = periphClock / ( baudrate * 16u );
+            mantissa  = periphClock / ( baudrate * USART_SAMPLES_PER_BIT_16 );
             *brrValue = (uint16_t)__LL_USART_DIV_SAMPLING16( periphClock, baudrate );
         }
 

@@ -31,10 +31,10 @@
 /** \brief USART interrupt source control (LL functions of one interrupt enable bit) */
 typedef struct
 {
-    usart_IsrItMask_t ItMask;                                     /**< Interrupt source (\ref usart_IsrIt_t)  */
-    void              ( *Enable    )( USART_TypeDef *USARTx );       /**< LL function enabling the interrupt     */
-    void              ( *Disable   )( USART_TypeDef *USARTx );       /**< LL function disabling the interrupt    */
-    uint32_t          ( *IsEnabled )( const USART_TypeDef *USARTx ); /**< LL function reading the enable bit     */
+    usart_IsrItMask_t ItMask;                                           /**< Interrupt source (\ref usart_IsrIt_t) */
+    void              ( *Enable    )( USART_TypeDef *periphReg );       /**< LL function enabling the interrupt    */
+    void              ( *Disable   )( USART_TypeDef *periphReg );       /**< LL function disabling the interrupt   */
+    uint32_t          ( *IsEnabled )( const USART_TypeDef *periphReg ); /**< LL function reading the enable bit    */
 }   usart_IsrItControl_t;
 
 
@@ -167,7 +167,7 @@ usart_RequestState_t Usart_Isr_Deinit( usart_PeriphId_t usartId )
  *        validated.
  *
  * \param usartId    [in]: USART/UART peripheral identification, value from \ref usart_PeriphId_t
- * \param dataConfig [in]: Pointer to data handling configuration. Must not be NULL.
+ * \param dataConfig [in]: Pointer to data handling configuration. Must not be USART_NULL_PTR.
  *
  * \return Returns \ref USART_REQUEST_OK if the configuration is valid. Otherwise returns
  *         \ref USART_REQUEST_ERROR.
@@ -342,7 +342,7 @@ usart_RequestState_t Usart_Isr_RxStop( usart_PeriphId_t usartId )
  *        errors (EIE, PEIE) and end of received message (IDLE by RxEndMode)
  *
  * \param usartId [in]: USART/UART peripheral identification, value from \ref usart_PeriphId_t
- * \param itMask [out]: Pointer to store the interrupt sources. Must not be NULL.
+ * \param itMask [out]: Pointer to store the interrupt sources. Must not be USART_NULL_PTR.
  *
  * \return Function processing state. Returns \ref USART_REQUEST_OK if request
  *         was processed without problems. Otherwise returns \ref USART_REQUEST_ERROR.
@@ -573,7 +573,7 @@ usart_RequestState_t Usart_Isr_Handler( usart_PeriphId_t usartId )
 
         /*-------------------- Received byte (ISR reception) -----------------*/
         if( ( 0u                  != ( LL_USART_SR_RXNE  & srFlags    ) ) &&
-            ( 0u                  != ( USART_ISR_IT_RXNE & activeMask ) ) &&
+            ( 0u                  != ( (usart_IsrItMask_t)USART_ISR_IT_RXNE & activeMask ) ) &&
             ( USART_XFER_MODE_DMA != xferCtx->Config.RxMode             )    )
         {
             retState = Usart_Set_XferRxData( usartId, rxData );
@@ -585,7 +585,7 @@ usart_RequestState_t Usart_Isr_Handler( usart_PeriphId_t usartId )
 
         /*--------------------- End of received message ----------------------*/
         if( ( 0u != ( LL_USART_SR_IDLE  & srFlags    ) ) &&
-            ( 0u != ( USART_ISR_IT_IDLE & activeMask ) )    )
+            ( 0u != ( (usart_IsrItMask_t)USART_ISR_IT_IDLE & activeMask ) )    )
         {
             retState = Usart_Set_XferRxEnd( usartId );
         }
@@ -596,7 +596,7 @@ usart_RequestState_t Usart_Isr_Handler( usart_PeriphId_t usartId )
 
         /*----------------- Transmit data register empty ---------------------*/
         if( ( 0u != ( LL_USART_SR_TXE  & srFlags    ) ) &&
-            ( 0u != ( USART_ISR_IT_TXE & activeMask ) )    )
+            ( 0u != ( (usart_IsrItMask_t)USART_ISR_IT_TXE & activeMask ) )    )
         {
             usart_TxData_t        txData    = 0u;
             usart_FunctionState_t dataValid = USART_FUNCTION_INACTIVE;
@@ -629,7 +629,7 @@ usart_RequestState_t Usart_Isr_Handler( usart_PeriphId_t usartId )
 
         /*----------------------- Transmission complete ----------------------*/
         if( ( 0u != ( LL_USART_SR_TC  & srFlags    ) ) &&
-            ( 0u != ( USART_ISR_IT_TC & activeMask ) )    )
+            ( 0u != ( (usart_IsrItMask_t)USART_ISR_IT_TC & activeMask ) )    )
         {
             LL_USART_ClearFlag_TC( periphReg );
 
@@ -662,8 +662,8 @@ usart_RequestState_t Usart_Isr_Handler( usart_PeriphId_t usartId )
 /**
  * \brief Reads enabled USART interrupt sources used by the data handlers
  *
- * \param periphReg [in]: USART peripheral registers. Must not be NULL.
- * \param itMask   [out]: Pointer to store enabled sources (\ref usart_IsrIt_t items). Must not be NULL.
+ * \param periphReg [in]: USART peripheral registers. Must not be USART_NULL_PTR.
+ * \param itMask   [out]: Pointer to store enabled sources (\ref usart_IsrIt_t items). Must not be USART_NULL_PTR.
  *
  * \return Function processing state. Returns \ref USART_REQUEST_OK if request
  *         was processed without problems. Otherwise returns \ref USART_REQUEST_ERROR.
