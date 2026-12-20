@@ -65,7 +65,7 @@ the STM32G4 module (same USART / LPUART IP).
 - Interrupt service routines end without DSB (Cortex-M4 erratum 838869 of STM32G4 does not apply
   to Cortex-M7).
 - Defects of the STM32H5 reference implementation fixed in this implementation (taken over from
-  STM32G4): NULL output pointer of `Usart_Get_Oversampling()` / `Usart_Get_RxTimeoutState()` /
+  STM32G4): USART_NULL_PTR output pointer of `Usart_Get_Oversampling()` / `Usart_Get_RxTimeoutState()` /
   `Usart_Get_PinLevels()` (AB#968), overflow of the DE time calculation at high baud-rates and
   division by zero without configured baud-rate (AB#970), `USART_RX_TIMEOUT_MAX` refused by
   `Usart_Set_RxTimeoutActive()` (AB#971).

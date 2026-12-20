@@ -1150,14 +1150,14 @@ static void ItUsart_Init_Clock( void )
 
     clockConfig.SystemClockSource                    = RCC_SYSTEM_CLOCK_SOURCE_PLL;
     clockConfig.VoltageScaling                       = RCC_PWR_VOLTAGE_SCALE_1;
-    clockConfig.APB1_Divider                         = RCC_APB1_DIVIDER_2;
-    clockConfig.APB2_Divider                         = RCC_APB2_DIVIDER_2;
-    clockConfig.APB3_Divider                         = RCC_APB3_DIVIDER_2;
-    clockConfig.APB4_Divider                         = RCC_APB4_DIVIDER_2;
-    clockConfig.Pll_Config[ RCC_PLL_1 ].Pll_Source   = RCC_PLL_SRC_HSI;
-    clockConfig.Pll_Config[ RCC_PLL_1 ].M_Divider    = IT_USART_PLL_M;
-    clockConfig.Pll_Config[ RCC_PLL_1 ].N_Multiplier = IT_USART_PLL_N;
-    clockConfig.Pll_Config[ RCC_PLL_1 ].P_Divider    = IT_USART_PLL_P;
+    clockConfig.Apb1Divider                          = RCC_APB1_DIVIDER_2;
+    clockConfig.Apb2Divider                          = RCC_APB2_DIVIDER_2;
+    clockConfig.Apb3Divider                          = RCC_APB3_DIVIDER_2;
+    clockConfig.Apb4Divider                          = RCC_APB4_DIVIDER_2;
+    clockConfig.PllConfig[ RCC_PLL_1 ].PllSource    = RCC_PLL_SRC_HSI;
+    clockConfig.PllConfig[ RCC_PLL_1 ].MDivider     = IT_USART_PLL_M;
+    clockConfig.PllConfig[ RCC_PLL_1 ].NMultiplier  = IT_USART_PLL_N;
+    clockConfig.PllConfig[ RCC_PLL_1 ].PDivider     = IT_USART_PLL_P;
 
     TEST_ASSERT_EQUAL( RCC_REQUEST_OK, Rcc_Init( &clockConfig ) );
 #else

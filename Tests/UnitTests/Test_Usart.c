@@ -93,7 +93,7 @@ static gpdma_RequestState_t Ut_Usart_GpdmaInactiveStub    ( gpdma_PeriphId_t dma
 static gpdma_RequestState_t Ut_Usart_GpdmaIrqOnStub       ( gpdma_PeriphId_t dmaBus, gpdma_ChannelId_t dmaChannel, int callCnt );
 static gpdma_RequestState_t Ut_Usart_GpdmaIrqOffStub      ( gpdma_PeriphId_t dmaBus, gpdma_ChannelId_t dmaChannel, int callCnt );
 static gpdma_RequestState_t Ut_Usart_GpdmaPrioStub        ( gpdma_PeriphId_t dmaBus, gpdma_ChannelId_t dmaChannel, gpdma_Priority_t channelPrio, int callCnt );
-static gpdma_RequestState_t Ut_Usart_GpdmaHalfIsrStub     ( gpdma_PeriphId_t dmaBus, gpdma_ChannelId_t dmaChannel, gpdma_IsrCallback * const irqHandler, int callCnt );
+static gpdma_RequestState_t Ut_Usart_GpdmaHalfIsrStub     ( gpdma_PeriphId_t dmaBus, gpdma_ChannelId_t dmaChannel, gpdma_IsrCallback_t * const irqHandler, int callCnt );
 static gpdma_RequestState_t Ut_Usart_GpdmaHalfOnStub      ( gpdma_PeriphId_t dmaBus, gpdma_ChannelId_t dmaChannel, int callCnt );
 static gpdma_RequestState_t Ut_Usart_GpdmaHalfOffStub     ( gpdma_PeriphId_t dmaBus, gpdma_ChannelId_t dmaChannel, int callCnt );
 static gpdma_RequestState_t Ut_Usart_GpdmaBlockSizeStub   ( gpdma_PeriphId_t dmaBus, gpdma_ChannelId_t dmaChannel, gpdma_BlockSize_t blockSize, int callCnt );
@@ -266,7 +266,7 @@ void setUp( void )
 
     TEST_ASSERT_EQUAL( REGMEM_REQUEST_OK, RegMem_Reset() );
 
-    utUsart_Isr           = NULL;
+    utUsart_Isr           = USART_NULL_PTR;
     utUsart_TxCompleteCnt = 0u;
     utUsart_RxHalfCnt     = 0u;
     utUsart_RxCompleteCnt = 0u;
@@ -274,7 +274,7 @@ void setUp( void )
     utUsart_ErrorCnt      = 0u;
     utUsart_RxEndBytes    = 0u;
     utUsart_LastError     = USART_XFER_ERROR_CNT;
-    utUsart_AnyIsr        = NULL;
+    utUsart_AnyIsr        = USART_NULL_PTR;
     utUsart_Nvic          = UT_USART_NVIC;
     utUsart_ClkHz         = UT_USART_CLK_HZ;
 #if !defined(STM32H7RS)
@@ -364,27 +364,27 @@ void Ut_Usart_Get_DefaultConfig_ReturnsDefaults( void )
 
 
 /**
- * \brief   Usart_Get_DefaultConfig() rejects NULL pointer.
+ * \brief   Usart_Get_DefaultConfig() rejects USART_NULL_PTR pointer.
  *
  * \par Expected results
  * - USART_REQUEST_ERROR.
  */
 void Ut_Usart_Get_DefaultConfig_NullPtr_ReturnsError( void )
 {
-    TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Get_DefaultConfig( NULL ) );
+    TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Get_DefaultConfig( USART_NULL_PTR ) );
 }
 
 /* ============================ INITIALIZATION ============================== */
 
 /**
- * \brief   Usart_Init() rejects NULL configuration.
+ * \brief   Usart_Init() rejects USART_NULL_PTR configuration.
  *
  * \par Expected results
  * - USART_REQUEST_ERROR, no RCC / GPIO / NVIC call (strict mocks).
  */
 void Ut_Usart_Init_NullConfig_ReturnsErrorWithoutAccess( void )
 {
-    TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Init( NULL ) );
+    TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Init( USART_NULL_PTR ) );
 }
 
 
@@ -453,7 +453,7 @@ void Ut_Usart_Init_ClockAlreadyActive_ClockNotActivatedAgain( void )
     static rcc_FunctionState_t clockState = RCC_FUNCTION_ACTIVE;
     usart_BusConfig_t          config     = Ut_Usart_Get_BusConfig();
 
-    Rcc_Get_PeriphState_ExpectAndReturn( UT_USART_RCC, NULL, RCC_REQUEST_OK );
+    Rcc_Get_PeriphState_ExpectAndReturn( UT_USART_RCC, USART_NULL_PTR, RCC_REQUEST_OK );
     Rcc_Get_PeriphState_IgnoreArg_funcState();
     Rcc_Get_PeriphState_ReturnThruPtr_funcState( &clockState );
     Rcc_Set_ResetActive_ExpectAndReturn( UT_USART_RCC, RCC_REQUEST_OK );
@@ -824,7 +824,7 @@ void Ut_Usart_Set_PeriphActive_PeripheralEnabledAndReported( void )
  * \brief   Peripheral state functions reject invalid arguments.
  *
  * \details Calls enable, disable and state functions with peripheral out of range and
- *          state getter with NULL pointer.
+ *          state getter with USART_NULL_PTR pointer.
  *
  * \par Expected results
  * - USART_REQUEST_ERROR in all cases.
@@ -836,7 +836,7 @@ void Ut_Usart_Set_PeriphActive_InvalidArgs_ReturnsError( void )
     TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Set_PeriphActive( USART_BUS_CNT ) );
     TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Set_PeriphInactive( USART_BUS_CNT ) );
     TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Get_PeriphState( USART_BUS_CNT, &state ) );
-    TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Get_PeriphState( UT_USART_BUS, NULL ) );
+    TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Get_PeriphState( UT_USART_BUS, USART_NULL_PTR ) );
 }
 
 /* ============================== BAUD RATE ================================= */
@@ -1022,7 +1022,7 @@ void Ut_Usart_Set_Baudrate_EnabledPeripheral_ConfiguredAndEnabledAgain( void )
 /**
  * \brief   Usart_Get_Baudrate() rejects invalid arguments.
  *
- * \details Calls the function with peripheral out of range and with NULL pointer.
+ * \details Calls the function with peripheral out of range and with USART_NULL_PTR pointer.
  *
  * \par Expected results
  * - USART_REQUEST_ERROR in both cases.
@@ -1032,7 +1032,7 @@ void Ut_Usart_Get_Baudrate_InvalidArgs_ReturnsError( void )
     usart_Baudrate_t baudrate = 0u;
 
     TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Get_Baudrate( USART_BUS_CNT, &baudrate ) );
-    TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Get_Baudrate( UT_USART_BUS, NULL ) );
+    TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Get_Baudrate( UT_USART_BUS, USART_NULL_PTR ) );
 }
 
 /* ============================ FRAME FORMAT ================================ */
@@ -1132,7 +1132,7 @@ void Ut_Usart_Set_DataWidth_EnabledPeripheral_StaysEnabled( void )
  * \brief   Frame format functions reject invalid arguments.
  *
  * \details Calls data width, stop bits and parity setters / getters with peripheral
- *          out of range and data width getter with NULL pointer.
+ *          out of range and data width getter with USART_NULL_PTR pointer.
  *
  * \par Expected results
  * - USART_REQUEST_ERROR in all cases.
@@ -1146,7 +1146,7 @@ void Ut_Usart_Set_FrameFormat_InvalidPeriph_ReturnsError( void )
     TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Set_DataWidth( USART_BUS_CNT, USART_DATA_WIDTH_8 ) );
     TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Set_StopBits( USART_BUS_CNT, USART_STOP_BITS_1 ) );
     TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Set_Parity( USART_BUS_CNT, USART_PARITY_NONE ) );
-    TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Get_DataWidth( UT_USART_BUS, NULL ) );
+    TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Get_DataWidth( UT_USART_BUS, USART_NULL_PTR ) );
     TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Get_StopBits( USART_BUS_CNT, &stop ) );
     TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Get_Parity( USART_BUS_CNT, &parity ) );
     TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Get_DataWidth( USART_BUS_CNT, &width ) );
@@ -1399,7 +1399,7 @@ void Ut_Usart_ReadData_ByteReadFromRdr( void )
  * \brief   Data register addresses are returned for DMA.
  *
  * \details Reads TX and RX register address of USART1, then calls the getters with
- *          peripheral out of range and with NULL pointer.
+ *          peripheral out of range and with USART_NULL_PTR pointer.
  *
  * \par Expected results
  * - TX address = &TDR, RX address = &RDR.
@@ -1416,7 +1416,7 @@ void Ut_Usart_Get_RegisterAddr_TdrAndRdrAddresses( void )
     TEST_ASSERT_EQUAL_HEX32( (uint32_t)(uintptr_t)&UT_USART_REG->RDR, regAddr );
 
     TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Get_TxRegisterAddr( USART_BUS_CNT, &regAddr ) );
-    TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Get_RxRegisterAddr( UT_USART_BUS, NULL ) );
+    TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Get_RxRegisterAddr( UT_USART_BUS, USART_NULL_PTR ) );
 }
 
 /* ====================== INTERRUPTS / DMA REQUESTS ========================= */
@@ -1447,25 +1447,25 @@ void Ut_Usart_Set_IrqPriority_ForwardedToNvic( void )
 /**
  * \brief   Usart_Get_IrqPriority() reads priority from NVIC.
  *
- * \details NVIC mock returns priority 6, then the getter is called with NULL pointer.
+ * \details NVIC mock returns priority 6, then the getter is called with USART_NULL_PTR pointer.
  *
  * \par Expected results
  * - USART_REQUEST_OK, priority 6.
- * - NULL pointer: USART_REQUEST_ERROR.
+ * - USART_NULL_PTR pointer: USART_REQUEST_ERROR.
  */
 void Ut_Usart_Get_IrqPriority_ReadFromNvic( void )
 {
     static nvic_IrqPrio_t prio = UT_USART_PRIO;
     usart_IrqPrio_t       read = 0u;
 
-    Nvic_Get_PeriphIrq_Prio_ExpectAndReturn( UT_USART_NVIC, NULL, NVIC_REQUEST_OK );
+    Nvic_Get_PeriphIrq_Prio_ExpectAndReturn( UT_USART_NVIC, USART_NULL_PTR, NVIC_REQUEST_OK );
     Nvic_Get_PeriphIrq_Prio_IgnoreArg_irqPrio();
     Nvic_Get_PeriphIrq_Prio_ReturnThruPtr_irqPrio( &prio );
 
     TEST_ASSERT_EQUAL( USART_REQUEST_OK, Usart_Get_IrqPriority( UT_USART_BUS, &read ) );
     TEST_ASSERT_EQUAL_UINT32( UT_USART_PRIO, read );
 
-    TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Get_IrqPriority( UT_USART_BUS, NULL ) );
+    TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Get_IrqPriority( UT_USART_BUS, USART_NULL_PTR ) );
 }
 
 
@@ -1637,7 +1637,7 @@ void Ut_Usart_Set_RxEventIrqs_IdleTimeoutError_EnableBits( void )
 /**
  * \brief   Usart_Set_DataConfig() rejects invalid configurations.
  *
- * \details Calls the function with NULL configuration, peripheral out of range, NULL
+ * \details Calls the function with USART_NULL_PTR configuration, peripheral out of range, USART_NULL_PTR
  *          RX buffer, RX buffer size 0, TX mode out of range and RX buffer mode out
  *          of range.
  *
@@ -1648,10 +1648,10 @@ void Ut_Usart_Set_DataConfig_InvalidConfig_ReturnsErrorWithoutAccess( void )
 {
     usart_DataConfig_t dataConfig = Ut_Usart_Get_DataConfig( USART_XFER_MODE_ISR, UT_USART_RX_SIZE );
 
-    TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Set_DataConfig( UT_USART_BUS, NULL ) );
+    TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Set_DataConfig( UT_USART_BUS, USART_NULL_PTR ) );
     TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Set_DataConfig( USART_BUS_CNT, &dataConfig ) );
 
-    dataConfig.RxBuffer = NULL;
+    dataConfig.RxBuffer = USART_NULL_PTR;
     TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Set_DataConfig( UT_USART_BUS, &dataConfig ) );
 
     dataConfig = Ut_Usart_Get_DataConfig( USART_XFER_MODE_ISR, 0u );
@@ -1751,7 +1751,7 @@ void Ut_Usart_Get_DataConfig_NotInitialized_ReturnsError( void )
 /**
  * \brief   Transmission / reception start rejects invalid state and arguments.
  *
- * \details Without data handling configuration starts transmission (valid data, NULL
+ * \details Without data handling configuration starts transmission (valid data, USART_NULL_PTR
  *          data, size 0, peripheral out of range) and reception.
  *
  * \par Expected results
@@ -1760,7 +1760,7 @@ void Ut_Usart_Get_DataConfig_NotInitialized_ReturnsError( void )
 void Ut_Usart_Set_TxStart_InvalidArgsOrNotInitialized_ReturnsError( void )
 {
     TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Set_TxStart( UT_USART_BUS, utUsart_TxBuf, 4u ) );
-    TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Set_TxStart( UT_USART_BUS, NULL, 4u ) );
+    TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Set_TxStart( UT_USART_BUS, USART_NULL_PTR, 4u ) );
     TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Set_TxStart( UT_USART_BUS, utUsart_TxBuf, 0u ) );
     TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Set_TxStart( USART_BUS_CNT, utUsart_TxBuf, 4u ) );
     TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Set_RxStart( UT_USART_BUS ) );
@@ -2232,7 +2232,7 @@ void Ut_Usart_Dma_CircularBufferUsart2_CircularChannel( void )
 
     dataConfig.TxMode         = USART_XFER_MODE_NONE;
     dataConfig.RxBufferMode   = USART_BUFFER_MODE_CIRCULAR;
-    dataConfig.RxHalfCallback = NULL;
+    dataConfig.RxHalfCallback = USART_NULL_PTR;
     dataConfig.RxDmaPeriphId  = USART_DMA_PERIPH_2;
     dataConfig.RxDmaChannelId = USART_DMA_CHANNEL_3;
 
@@ -2240,7 +2240,7 @@ void Ut_Usart_Dma_CircularBufferUsart2_CircularChannel( void )
 
     Ut_Usart_Stub_DmaMocks();
     Nvic_Set_PeriphIrq_Prio_ExpectAndReturn( NVIC_PERIPH_IRQ_USART2, UT_USART_PRIO, NVIC_REQUEST_OK );
-    Nvic_Set_PeriphIrq_Handler_ExpectAndReturn( NVIC_PERIPH_IRQ_USART2, NULL, NVIC_REQUEST_OK );
+    Nvic_Set_PeriphIrq_Handler_ExpectAndReturn( NVIC_PERIPH_IRQ_USART2, USART_NULL_PTR, NVIC_REQUEST_OK );
     Nvic_Set_PeriphIrq_Handler_IgnoreArg_irqHandler();
     Nvic_Set_PeriphIrq_Active_ExpectAndReturn( NVIC_PERIPH_IRQ_USART2, NVIC_REQUEST_OK );
 
@@ -2605,7 +2605,7 @@ void Ut_Usart_Dma_TxStartChannelError_ReturnsError( void )
 
     Ut_Usart_Set_DataConfig( &dataConfig );
 
-    Dma_Set_TransferActive_Stub( NULL );
+    Dma_Set_TransferActive_Stub( USART_NULL_PTR );
     Dma_Set_TransferActive_ExpectAndReturn( UT_USART_DMA, UT_USART_DMA_TX_CH, DMA_REQUEST_ERROR );
 
     TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Set_TxStart( UT_USART_BUS, utUsart_TxBuf, 2u ) );
@@ -2634,7 +2634,7 @@ void Ut_Usart_Dma_RxStartChannelError_ReturnsError( void )
 
     Ut_Usart_Set_DataConfig( &dataConfig );
 
-    Dma_Set_TransferActive_Stub( NULL );
+    Dma_Set_TransferActive_Stub( USART_NULL_PTR );
     Dma_Set_TransferActive_ExpectAndReturn( UT_USART_DMA, UT_USART_DMA_RX_CH, DMA_REQUEST_ERROR );
 
     TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Set_RxStart( UT_USART_BUS ) );
@@ -2722,8 +2722,8 @@ void Ut_Usart_Dma_OtherPeriphCallbacks_OwnPeripheralReported( void )
     for( uint32_t idx = 0u; ( sizeof( periphLut ) / sizeof( periphLut[ 0u ] ) ) > idx; idx++ )
     {
         usart_DataConfig_t         dataConfig = Ut_Usart_Get_DataConfig( USART_XFER_MODE_DMA, UT_USART_RX_SIZE );
-        const dma_ConfigStruct_t * txConfig   = NULL;
-        const dma_ConfigStruct_t * rxConfig   = NULL;
+        const dma_ConfigStruct_t * txConfig   = USART_NULL_PTR;
+        const dma_ConfigStruct_t * rxConfig   = USART_NULL_PTR;
 
         dataConfig.TxDmaPeriphId  = USART_DMA_PERIPH_2;
         dataConfig.TxDmaChannelId = USART_DMA_CHANNEL_4;
@@ -2732,7 +2732,7 @@ void Ut_Usart_Dma_OtherPeriphCallbacks_OwnPeripheralReported( void )
 
         Ut_Usart_Ignore_PeriphMocks();
         Nvic_Set_PeriphIrq_Handler_Stub( Ut_Usart_NvicAnyHandlerStub );
-        utUsart_AnyIsr        = NULL;
+        utUsart_AnyIsr        = USART_NULL_PTR;
         utUsart_DmaInitCnt    = 0u;
         utUsart_RxHalfCnt     = 0u;
         utUsart_RxCompleteCnt = 0u;
@@ -3146,11 +3146,11 @@ void Ut_Usart_AssertDeassertTimes_Oversampling8_HalfBitUnits( void )
 
 
 /**
- * \brief   Functions with peripheral identification reject peripheral out of range and NULL
+ * \brief   Functions with peripheral identification reject peripheral out of range and USART_NULL_PTR
  *          output pointers.
  *
  * \details Calls setters / getters of the public interface not covered by other tests with
- *          USART_BUS_CNT and getters of USART1 with NULL output pointer. Reads RX count
+ *          USART_BUS_CNT and getters of USART1 with USART_NULL_PTR output pointer. Reads RX count
  *          without data handling.
  *
  * \par Expected results
@@ -3173,7 +3173,7 @@ void Ut_Usart_AllFunctions_InvalidArgs_ReturnsError( void )
 
     TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Set_TransferMode( inv, USART_TRANSFER_MODE_TX ) );
     TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Get_TransferMode( inv, &mode ) );
-    TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Get_TransferMode( UT_USART_BUS, NULL ) );
+    TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Get_TransferMode( UT_USART_BUS, USART_NULL_PTR ) );
     TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Set_FlowControl( inv, USART_FLOW_CONTROL_NONE ) );
     TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Get_FlowControl( inv, &flow ) );
     TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Set_DriverEnableState( inv, USART_DE_DISABLED ) );
@@ -3182,7 +3182,7 @@ void Ut_Usart_AllFunctions_InvalidArgs_ReturnsError( void )
     TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Get_DriverEnablePolarity( inv, &dePol ) );
     TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Set_AssertDeassertTimes( inv, 1u, 1u ) );
     TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Get_AssertDeassertTimes( inv, &assertT, &deassertT ) );
-    TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Get_AssertDeassertTimes( UT_USART_BUS, NULL, &deassertT ) );
+    TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Get_AssertDeassertTimes( UT_USART_BUS, USART_NULL_PTR, &deassertT ) );
     TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Set_Oversampling( inv, USART_OVERSAMPLING_16 ) );
     TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Set_HalfDuplexState( inv, USART_HALF_DUPLEX_ACTIVE ) );
     TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Get_HalfDuplexState( inv, &half ) );
@@ -3191,7 +3191,7 @@ void Ut_Usart_AllFunctions_InvalidArgs_ReturnsError( void )
     TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Get_RxTimeoutState( inv, &flag ) );
     TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Set_PinLevels( inv, USART_RX_PIN_STANDARD, USART_TX_PIN_STANDARD ) );
     TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Get_DataConfig( inv, &dataCfg ) );
-    TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Get_DataConfig( UT_USART_BUS, NULL ) );
+    TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Get_DataConfig( UT_USART_BUS, USART_NULL_PTR ) );
     TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Set_TxStop( inv ) );
     TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Get_TxState( inv, &func ) );
     TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Set_RxStart( inv ) );
@@ -3230,12 +3230,12 @@ void Ut_Usart_AllFunctions_InvalidArgs_ReturnsError( void )
 /* ============================ FIXED DEFECTS =============================== */
 
 /**
- * \brief   Getters reject NULL output pointer.
+ * \brief   Getters reject USART_NULL_PTR output pointer.
  *
  * \details Calls Usart_Get_Oversampling(), Usart_Get_RxTimeoutState() and
- *          Usart_Get_PinLevels() (each pointer) with NULL output pointer.
+ *          Usart_Get_PinLevels() (each pointer) with USART_NULL_PTR output pointer.
  * \note    Bug AB#968: STM32H5 implementation dereferences the output pointers without
- *          NULL check (write to address 0) - fixed in the STM32G4 implementation (base of STM32H7).
+ *          USART_NULL_PTR check (write to address 0) - fixed in the STM32G4 implementation (base of STM32H7).
  *
  * \par Expected results
  * - USART_REQUEST_ERROR in all cases.
@@ -3245,12 +3245,12 @@ void Ut_Usart_Getters_NullPtr_ReturnsError( void )
     usart_RxPinLevel_t rxLevel = USART_RX_PIN_STANDARD;
     usart_TxPinLevel_t txLevel = USART_TX_PIN_STANDARD;
 
-    TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Get_Oversampling( UT_USART_BUS, NULL ) );
-    TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Get_Oversampling( UT_LPUART_BUS, NULL ) );
-    TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Get_RxTimeoutState( UT_USART_BUS, NULL ) );
-    TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Get_PinLevels( UT_USART_BUS, NULL, &txLevel ) );
-    TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Get_PinLevels( UT_USART_BUS, &rxLevel, NULL ) );
-    TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Get_Oversampling( USART_BUS_CNT, NULL ) );
+    TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Get_Oversampling( UT_USART_BUS, USART_NULL_PTR ) );
+    TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Get_Oversampling( UT_LPUART_BUS, USART_NULL_PTR ) );
+    TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Get_RxTimeoutState( UT_USART_BUS, USART_NULL_PTR ) );
+    TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Get_PinLevels( UT_USART_BUS, USART_NULL_PTR, &txLevel ) );
+    TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Get_PinLevels( UT_USART_BUS, &rxLevel, USART_NULL_PTR ) );
+    TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Get_Oversampling( USART_BUS_CNT, USART_NULL_PTR ) );
 }
 
 
@@ -3435,7 +3435,7 @@ void Ut_Usart_Isr_AllPeriphs_OwnPeripheralProcessed( void )
 
         Ut_Usart_Ignore_PeriphMocks();
         Nvic_Set_PeriphIrq_Handler_Stub( Ut_Usart_NvicAnyHandlerStub );
-        utUsart_AnyIsr          = NULL;
+        utUsart_AnyIsr          = USART_NULL_PTR;
         utUsart_RxBuf[ 0u ]     = 0u;
 
         TEST_ASSERT_EQUAL( USART_REQUEST_OK, Usart_Set_DataConfig( (usart_PeriphId_t)usartId, &dataConfig ) );
@@ -3526,7 +3526,7 @@ void Ut_Usart_Set_DataConfig_Gpdma_ChannelsInitialized( void )
 /**
  * \brief   DMA data configuration without half buffer callback registers no half transfer handler.
  *
- * \details Configures DMA mode with RxHalfCallback = NULL.
+ * \details Configures DMA mode with RxHalfCallback = USART_NULL_PTR.
  *
  * \par Expected results
  * - Reception GPDMA configuration has no half transfer handler.
@@ -3536,7 +3536,7 @@ void Ut_Usart_Set_DataConfig_GpdmaWithoutHalfCallback_NoHalfTransferHandler( voi
 #if defined(STM32H7RS)
     usart_DataConfig_t dataConfig = Ut_Usart_Get_GpdmaDataConfig( USART_BUFFER_MODE_ONE_SHOT );
 
-    dataConfig.RxHalfCallback = NULL;
+    dataConfig.RxHalfCallback = USART_NULL_PTR;
 
     Ut_Usart_Setup_GpdmaMocks();
 
@@ -3588,8 +3588,8 @@ void Ut_Usart_Set_DataConfig_GpdmaSameChannels_PriorityUpdatedWithoutInit( void 
 {
 #if defined(STM32H7RS)
     usart_DataConfig_t       dataConfig = Ut_Usart_Get_GpdmaDataConfig( USART_BUFFER_MODE_ONE_SHOT );
-    utUsart_GpdmaChannel_t * txChannel = NULL;
-    utUsart_GpdmaChannel_t * rxChannel = NULL;
+    utUsart_GpdmaChannel_t * txChannel = USART_NULL_PTR;
+    utUsart_GpdmaChannel_t * rxChannel = USART_NULL_PTR;
 
     Ut_Usart_Setup_GpdmaMocks();
     txChannel = Ut_Usart_Get_GpdmaChannel( (gpdma_PeriphId_t)dataConfig.TxDmaPeriphId, (gpdma_ChannelId_t)dataConfig.TxDmaChannelId );
@@ -3601,7 +3601,7 @@ void Ut_Usart_Set_DataConfig_GpdmaSameChannels_PriorityUpdatedWithoutInit( void 
 
     dataConfig.TxDmaPriority  = USART_DMA_PRIORITY_VERYHIGH;
     dataConfig.RxDmaPriority  = USART_DMA_PRIORITY_MEDIUM;
-    dataConfig.RxHalfCallback = NULL;
+    dataConfig.RxHalfCallback = USART_NULL_PTR;
 
     TEST_ASSERT_EQUAL( USART_REQUEST_OK, Usart_Set_DataConfig( UT_USART_BUS, &dataConfig ) );
     TEST_ASSERT_EQUAL_UINT32( 2u, utUsart_GpdmaInitCnt );
@@ -3632,12 +3632,12 @@ void Ut_Usart_Set_DataConfig_GpdmaSameChannels_HalfTransferHandlerAdded( void )
 {
 #if defined(STM32H7RS)
     usart_DataConfig_t       dataConfig = Ut_Usart_Get_GpdmaDataConfig( USART_BUFFER_MODE_ONE_SHOT );
-    utUsart_GpdmaChannel_t * rxChannel = NULL;
+    utUsart_GpdmaChannel_t * rxChannel = USART_NULL_PTR;
 
     Ut_Usart_Setup_GpdmaMocks();
     rxChannel = Ut_Usart_Get_GpdmaChannel( (gpdma_PeriphId_t)dataConfig.RxDmaPeriphId, (gpdma_ChannelId_t)dataConfig.RxDmaChannelId );
 
-    dataConfig.RxHalfCallback = NULL;
+    dataConfig.RxHalfCallback = USART_NULL_PTR;
     TEST_ASSERT_EQUAL( USART_REQUEST_OK, Usart_Set_DataConfig( UT_USART_BUS, &dataConfig ) );
 
     dataConfig.RxHalfCallback = Ut_Usart_RxHalfCallback;
@@ -3670,7 +3670,7 @@ void Ut_Usart_Gpdma_Transmission_ChannelProgrammedAndTcInterruptEnds( void )
 #if defined(STM32H7RS)
     usart_DataConfig_t     dataConfig = Ut_Usart_Get_GpdmaDataConfig( USART_BUFFER_MODE_ONE_SHOT );
     usart_FunctionState_t  txState    = USART_FUNCTION_INACTIVE;
-    utUsart_GpdmaChannel_t * txChannel  = NULL;
+    utUsart_GpdmaChannel_t * txChannel  = USART_NULL_PTR;
 
     Ut_Usart_Setup_GpdmaMocks();
     txChannel = Ut_Usart_Get_GpdmaChannel( (gpdma_PeriphId_t)dataConfig.TxDmaPeriphId, (gpdma_ChannelId_t)dataConfig.TxDmaChannelId );
@@ -3745,7 +3745,7 @@ void Ut_Usart_Gpdma_TxStop_ChannelStoppedAndTcInterruptDisabled( void )
 #if defined(STM32H7RS)
     usart_DataConfig_t     dataConfig = Ut_Usart_Get_GpdmaDataConfig( USART_BUFFER_MODE_ONE_SHOT );
     usart_FunctionState_t  txState    = USART_FUNCTION_ACTIVE;
-    utUsart_GpdmaChannel_t * txChannel  = NULL;
+    utUsart_GpdmaChannel_t * txChannel  = USART_NULL_PTR;
 
     Ut_Usart_Setup_GpdmaMocks();
     txChannel = Ut_Usart_Get_GpdmaChannel( (gpdma_PeriphId_t)dataConfig.TxDmaPeriphId, (gpdma_ChannelId_t)dataConfig.TxDmaChannelId );
@@ -3784,7 +3784,7 @@ void Ut_Usart_Gpdma_Reception_OneShot_CompleteCallbackAndStops( void )
 #if defined(STM32H7RS)
     usart_DataConfig_t     dataConfig = Ut_Usart_Get_GpdmaDataConfig( USART_BUFFER_MODE_ONE_SHOT );
     usart_FunctionState_t  rxState    = USART_FUNCTION_INACTIVE;
-    utUsart_GpdmaChannel_t * rxChannel  = NULL;
+    utUsart_GpdmaChannel_t * rxChannel  = USART_NULL_PTR;
 
     Ut_Usart_Setup_GpdmaMocks();
     rxChannel = Ut_Usart_Get_GpdmaChannel( (gpdma_PeriphId_t)dataConfig.RxDmaPeriphId, (gpdma_ChannelId_t)dataConfig.RxDmaChannelId );
@@ -3825,7 +3825,7 @@ void Ut_Usart_Gpdma_Reception_Circular_ChannelRearmedEveryBuffer( void )
 #if defined(STM32H7RS)
     usart_DataConfig_t     dataConfig = Ut_Usart_Get_GpdmaDataConfig( USART_BUFFER_MODE_CIRCULAR );
     usart_FunctionState_t  rxState    = USART_FUNCTION_INACTIVE;
-    utUsart_GpdmaChannel_t * rxChannel  = NULL;
+    utUsart_GpdmaChannel_t * rxChannel  = USART_NULL_PTR;
 
     Ut_Usart_Setup_GpdmaMocks();
     rxChannel = Ut_Usart_Get_GpdmaChannel( (gpdma_PeriphId_t)dataConfig.RxDmaPeriphId, (gpdma_ChannelId_t)dataConfig.RxDmaChannelId );
@@ -3923,7 +3923,7 @@ void Ut_Usart_Gpdma_RxStop_ChannelStoppedAndDmaRequestDisabled( void )
 #if defined(STM32H7RS)
     usart_DataConfig_t     dataConfig = Ut_Usart_Get_GpdmaDataConfig( USART_BUFFER_MODE_ONE_SHOT );
     usart_FunctionState_t  rxState    = USART_FUNCTION_ACTIVE;
-    utUsart_GpdmaChannel_t * rxChannel  = NULL;
+    utUsart_GpdmaChannel_t * rxChannel  = USART_NULL_PTR;
 
     Ut_Usart_Setup_GpdmaMocks();
     rxChannel = Ut_Usart_Get_GpdmaChannel( (gpdma_PeriphId_t)dataConfig.RxDmaPeriphId, (gpdma_ChannelId_t)dataConfig.RxDmaChannelId );
@@ -3956,7 +3956,7 @@ void Ut_Usart_Gpdma_RxStop_ChannelStoppedAndDmaRequestDisabled( void )
  * \par Expected results
  * - 3 remaining: 5 received bytes of the 8 byte buffer, USART_REQUEST_OK.
  * - Remaining count above the buffer size: USART_REQUEST_ERROR.
- * - NULL pointer: USART_REQUEST_ERROR.
+ * - USART_NULL_PTR pointer: USART_REQUEST_ERROR.
  */
 void Ut_Usart_Get_RxCount_Gpdma_DerivedFromRemainingBlockSize( void )
 {
@@ -3975,7 +3975,7 @@ void Ut_Usart_Get_RxCount_Gpdma_DerivedFromRemainingBlockSize( void )
     utUsart_GpdmaRemaining = UT_USART_RX_SIZE + 1u;
     TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Get_RxCount( UT_USART_BUS, &rxCnt ) );
 
-    TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Get_RxCount( UT_USART_BUS, NULL ) );
+    TEST_ASSERT_EQUAL( USART_REQUEST_ERROR, Usart_Get_RxCount( UT_USART_BUS, USART_NULL_PTR ) );
 #else
     TEST_IGNORE_MESSAGE( "GPDMA data transfer: STM32H7R / STM32H7S only (classic lines: DMA streams, tests Ut_Usart_Dma_*)" );
 #endif /* STM32H7RS */
@@ -4063,7 +4063,7 @@ void Ut_Usart_Gpdma_TxDeinit_DmatCleared_PeripheralRestarted( void )
 #if defined(STM32H7RS)
     usart_DataConfig_t     dataConfig = Ut_Usart_Get_GpdmaDataConfig( USART_BUFFER_MODE_ONE_SHOT );
     usart_DataConfig_t     isrConfig  = Ut_Usart_Get_DataConfig( USART_XFER_MODE_ISR, UT_USART_RX_SIZE );
-    utUsart_GpdmaChannel_t * txChannel  = NULL;
+    utUsart_GpdmaChannel_t * txChannel  = USART_NULL_PTR;
 
     Ut_Usart_Setup_GpdmaMocks();
     txChannel = Ut_Usart_Get_GpdmaChannel( (gpdma_PeriphId_t)dataConfig.TxDmaPeriphId, (gpdma_ChannelId_t)dataConfig.TxDmaChannelId );
@@ -4743,7 +4743,7 @@ static gpdma_RequestState_t Ut_Usart_GpdmaPrioStub( gpdma_PeriphId_t dmaBus, gpd
 
 
 /** \brief Gpdma_Set_HalfTransferIsrHandler() stub */
-static gpdma_RequestState_t Ut_Usart_GpdmaHalfIsrStub( gpdma_PeriphId_t dmaBus, gpdma_ChannelId_t dmaChannel, gpdma_IsrCallback * const irqHandler, int callCnt )
+static gpdma_RequestState_t Ut_Usart_GpdmaHalfIsrStub( gpdma_PeriphId_t dmaBus, gpdma_ChannelId_t dmaChannel, gpdma_IsrCallback_t * const irqHandler, int callCnt )
 {
     (void)callCnt;
     (void)irqHandler;
